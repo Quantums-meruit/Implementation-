@@ -66,3 +66,13 @@ Never commit real credentials, access tokens, private keys or populated `.env` f
 - The backend includes a root-level `render.yaml` blueprint. Deploy from the repository root so the server can also access the shared `members/` modules. Set `MONGODB_URI` and `CLIENT_URL` in the service environment; `CLIENT_URL` must be the deployed Vercel frontend origin. Use the generated `JWT_SECRET` and keep it private.
 - After both services are deployed, update `CLIENT_URL` to the exact frontend origin and `VITE_API_URL` to the exact backend API origin. Redeploy the frontend after changing its environment variable.
 - Verify `/api/v1/health`, registration/login cookies, CORS and a private/incognito browser session before adding a Live Demo URL to any submission.
+
+## Administrator access for the demo
+
+Register the account that will act as the moderator, then use the maintainer-only script from the repository root:
+
+```powershell
+npm run promote:admin -- member@example.com
+```
+
+The script uses the database URI in `server/.env`. Check that it points to the intended database before running it. Do not expose this script as a public API route.
