@@ -157,6 +157,22 @@ test("profile updates require an authenticated session", async () => {
   assert.equal(body.success, false);
 });
 
+test("profile image uploads require an authenticated session", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/media/profile/avatar`, { method: "POST" });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
+
+test("community image uploads require an authenticated session", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/media/communities/507f1f77bcf86cd799439011/cover`, { method: "POST" });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
+
 test("pending directory listings require an authenticated moderator", async () => {
   const response = await fetch(`${baseUrl}/api/v1/businesses/pending`);
   const body = await response.json();
