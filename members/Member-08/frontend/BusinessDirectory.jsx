@@ -17,7 +17,10 @@ export default function BusinessDirectory({ user, onAuth }) {
   const [formOpen, setFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const [draft, setDraft] = useState({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });\n  const [logoFile, setLogoFile] = useState(null);\n  const [coverFile, setCoverFile] = useState(null);\n  const [galleryFile, setGalleryFile] = useState(null);
+  const [draft, setDraft] = useState({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });
+  const [logoFile, setLogoFile] = useState(null);
+  const [coverFile, setCoverFile] = useState(null);
+  const [galleryFile, setGalleryFile] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -37,8 +40,13 @@ export default function BusinessDirectory({ user, onAuth }) {
     setMessage("");
     try {
       const response = await api.post("/businesses", draft);
-      setMessage(response.data.message);
-      setDraft({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });\n      setLogoFile(null); setCoverFile(null); setGalleryFile(null);
+      const created = response.data.data.business;
+      if (logoFile) await uploadImage(`/media/businesses/${created._id}/logo`, logoFile);
+      if (coverFile) await uploadImage(`/media/businesses/${created._id}/cover`, coverFile);
+      if (galleryFile) await uploadImage(`/media/businesses/${created._id}/gallery`, galleryFile);
+      setMessage(response.data.message + (logoFile || coverFile || galleryFile ? " Images uploaded." : ""));
+      setDraft({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });
+      setLogoFile(null); setCoverFile(null); setGalleryFile(null);
       setFormOpen(false);
     } catch (error) { setMessage(error.response?.data?.message || "Your listing could not be submitted."); }
     finally { setSubmitting(false); }
