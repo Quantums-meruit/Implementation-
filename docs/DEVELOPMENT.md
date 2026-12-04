@@ -1,0 +1,61 @@
+# Local development
+
+## Requirements
+
+- Node.js 20 or newer
+- npm 10 or newer
+- MongoDB running locally or a MongoDB Atlas connection string
+
+## Setup (Windows PowerShell)
+
+From the repository root:
+
+```powershell
+npm install
+Copy-Item .\client\.env.example .\client\.env
+Copy-Item .\server\.env.example .\server\.env
+```
+
+Open `server/.env` and set `MONGODB_URI` and a long, private `JWT_SECRET`. Keep both local environment files out of Git.
+
+## Run the application
+
+Start both workspaces from the root:
+
+```powershell
+npm run dev
+```
+
+Or start each side in a separate terminal:
+
+```powershell
+npm run dev:server
+npm run dev:client
+```
+
+Open the Vite URL printed in the client terminal (normally `http://localhost:5173`). The API health endpoint is `http://localhost:5000/api/v1/health`.
+
+## Verify changes
+
+```powershell
+npm run build
+npm test
+```
+
+The backend tests use Node's built-in test runner and do not require a live MongoDB database. Full registration/login and data workflows do require a working database connection.
+
+## Environment variables
+
+### Client
+
+- `VITE_API_URL`: API base URL, normally `http://localhost:5000/api/v1`.
+
+### Server
+
+- `PORT`: API port (defaults to `5000`).
+- `CLIENT_URL`: allowed frontend origin (defaults to `http://localhost:5173`).
+- `MONGODB_URI`: MongoDB connection string.
+- `JWT_SECRET`: private signing secret for session cookies.
+- `NODE_ENV`: use `production` for deployed environments.
+
+Never commit real credentials, access tokens, private keys or populated `.env` files.
