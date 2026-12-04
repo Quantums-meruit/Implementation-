@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../members/Member-02/frontend/api.js";
 import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
+import CommunitySection from "../../members/Member-05/frontend/CommunitySection.jsx";
 import { ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Check, Compass, Globe2, Heart, Menu, MessageCircle, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 
 const communities = [
@@ -28,7 +29,7 @@ function Header({ user, onAuth, onLogout }) {
     api.get("/health").then(() => setApiReady(true)).catch(() => setApiReady(false));
   }, []);
   return <header className="header" id="top"><div className="header-inner"><Brand/>
-    <nav className={open ? "nav nav-open" : "nav"}>{[["Discover","#discover"],["Communities","#communities"],["Opportunities","#opportunities"],["Events","#events"]].map(([label,href])=><a key={label} href={href} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
+    <nav className={open ? "nav nav-open" : "nav"}>{[["Discover","#discover"],["Communities","#communities"],["Opportunities","#opportunities"],["Events","#events"]].map(([label,href])=><a key={label} href={href} onClick={()=>setOpen(false)}>{label}</a>)}{!user && <><button onClick={()=>{onAuth("login");setOpen(false);}}>Log in</button><button onClick={()=>{onAuth("register");setOpen(false);}}>Get started</button></>}</nav>
     <div className="header-actions"><span className={apiReady ? "api-status online" : "api-status"} title={apiReady ? "API connected" : "API not connected"}><i/>{apiReady ? "API connected" : "Preview mode"}</span><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button>{user ? <><span className="signed-in">Hi, {user.name.split(" ")[0]}</span><button className="button button-dark" onClick={onLogout}>Sign out</button></> : <><button className="button button-quiet" onClick={() => onAuth("login")}>Log in</button><button className="button button-dark" onClick={() => onAuth("register")}>Get started <ArrowUpRight size={15}/></button></>}</div>
     <button className="mobile-menu" aria-label="Toggle menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
   </div></header>;
@@ -49,16 +50,10 @@ function Hero() {
   </div></section>;
 }
 function Trust() {
-  return <div className="trust"><span><Globe2/> One space, many communities</span><span><ShieldCheck/> Built around belonging</span><span><Zap/> Connections with purpose</span></div>;
+  return <div className="trust" id="how"><span><Globe2/> One space, many communities</span><span><ShieldCheck/> Built around belonging</span><span><Zap/> Connections with purpose</span></div>;
 }
 function Heading({kicker,title,description,link}) {
   return <div className="section-heading"><div><span className="kicker">{kicker}</span><h2>{title}</h2><p>{description}</p></div>{link&&<a className="section-link" href={link[1]}>{link[0]} <ArrowUpRight size={16}/></a>}</div>;
-}
-function CommunitySection() {
-  const [joined,setJoined] = useState([]);
-  return <section className="section" id="communities"><Heading kicker="YOUR NEXT CHAPTER" title="A community for every side of you." description="Meet people who share your interests, your ambitions, and your kind of energy." link={["Explore all communities","#join"]}/>
-    <div className="community-grid">{communities.map(c=><article className="community-card" key={c.name}><div className={"community-art "+c.tone}><span>{c.initials}</span><i/><b/></div><div className="community-info"><small>{c.category}</small><h3>{c.name}</h3><p>{c.description}</p><div className="community-bottom"><span><Users size={14}/> {c.members} members</span><button className={joined.includes(c.name)?"join joined":"join"} onClick={()=>setJoined(v=>v.includes(c.name)?v.filter(x=>x!==c.name):[...v,c.name])}>{joined.includes(c.name)?<><Check size={13}/> Joined</>:"Join community"}</button></div></div></article>)}</div>
-  </section>;
 }
 function OpportunitySection() {
   const [saved,setSaved] = useState([]);
@@ -67,10 +62,8 @@ function OpportunitySection() {
 function EventSection() {
   return <section className="section events" id="events"><Heading kicker="GET OUT THERE" title="Make room for moments." description="Meet up, learn something new, or turn a shared idea into something real." link={["See all events","#join"]}/><div className="event-grid">{events.map(e=><article className="event-card" key={e.title}><div className="event-date"><strong>{e.day}</strong><small>{e.month}</small></div><div className="event-copy"><small>{e.type}</small><h3>{e.title}</h3><p><Compass size={14}/>{e.place}</p></div><a className="round-arrow" href="#join" aria-label={"View "+e.title}><ArrowUpRight/></a></article>)}</div></section>;
 }
-function Join() {
-  const [email,setEmail] = useState(""); const [sent,setSent] = useState(false);
-  function submit(e){e.preventDefault();if(email.trim())setSent(true);}
-  return <section className="join-section" id="join"><div className="join-ring ring-a"/><div className="join-ring ring-b"/><div className="join-content"><span className="join-kicker"><Heart size={15}/> YOUR PEOPLE ARE OUT THERE</span><h2>There's a place for you here.</h2><p>Start with a hello. Stay for what you build together.</p><form className="join-form" onSubmit={submit}><label className="sr-only" htmlFor="email">Email address</label><input id="email" type="email" required placeholder="Enter your email address" value={email} onChange={e=>setEmail(e.target.value)}/><button className="button button-primary">Join the community <ArrowRight size={16}/></button></form>{sent&&<p className="success"><Check size={15}/> Thanks! Account registration will open soon.</p>}<small>Free to join. Good people included.</small></div></section>;
+function Join({ onAuth }) {
+  return <section className="join-section" id="join"><div className="join-ring ring-a"/><div className="join-ring ring-b"/><div className="join-content"><span className="join-kicker"><Heart size={15}/> YOUR PEOPLE ARE OUT THERE</span><h2>There's a place for you here.</h2><p>Start with a hello. Stay for what you build together.</p><button className="button button-primary" onClick={() => onAuth("register")}>Create your account <ArrowRight size={16}/></button><small>Free to join. Good people included.</small></div></section>;
 }
 function Footer() {
   return <footer className="footer"><div className="footer-top"><div><Brand/><p>Many voices. Shared spaces.<br/>More possibilities.</p></div><div className="footer-links"><a href="#communities">Communities</a><a href="#opportunities">Opportunities</a><a href="#events">Events</a><a href="#join">About MosaicLink</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MosaicLink</span><span>Made for the power of together.</span></div></footer>;
@@ -91,5 +84,5 @@ export default function App(){
     }
   }
 
-  return <><Header user={user} onAuth={setAuthMode} onLogout={logout}/><main><Hero/><Trust/><CommunitySection/><OpportunitySection/><EventSection/><Join/></main><Footer/><AuthDialog key={authMode} mode={authMode} onClose={() => setAuthMode(null)} onAuthenticated={setUser}/></>;
+  return <><Header user={user} onAuth={setAuthMode} onLogout={logout}/><main><Hero/><Trust/><CommunitySection user={user} onAuth={setAuthMode}/><OpportunitySection/><EventSection/><Join onAuth={setAuthMode}/></main><Footer/><AuthDialog key={authMode} mode={authMode} onClose={() => setAuthMode(null)} onAuthenticated={setUser}/></>;
 }

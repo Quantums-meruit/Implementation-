@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Check, Users } from "lucide-react";
+import api from "../../Member-02/frontend/api.js";
+
+const previewCommunities = [
+  { name: "Creative Minds Collective", category: "Arts & creativity", initials: "CM", tone: "violet", description: "A home for makers, designers and curious minds." },
+  { name: "Tech for Good Africa", category: "Technology", initials: "TG", tone: "mint", description: "Building technology that makes a difference." },
+  { name: "Green Neighbourhoods", category: "Environment", initials: "GN", tone: "peach", description: "Small local actions. A healthier planet." }
+];
+
+export default function CommunitySection({ user, onAuth }) {
+  const [communities, setCommunities] = useState(previewCommunities);
+  const [previewMode, setPreviewMode] = useState(true);
+  const [joined, setJoined] = useState([]);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api.get("/communities")
+      .then(response => {
+        if (!active) return;
+        setCommunities(response.data.data.communities);
+        setPreviewMode(false);
+      })
+      .catch(() => {
+        if (active) setPreviewMode(true);
+      });
+    return () => { active = false; };
+  }, []);
+
+  async function joinCommunity(community) {
+    if (!user) {
+      onAuth("login");
+      return;
+    }
+    if (!community._id) return;
+
+    try {
+      await api.post(`/communities/${community._id}/join`);
+      setJoined(current => current.includes(community._id) ? current : [...current, community._id]);
+      setMessage(`You're now part of ${community.name}.`);
+    } catch (error) {
+      setMessage(error.response?.data?.message || "We couldn't join this community. Please try again.");
+    }
+  }
+
+  return <section className="section" id="communities">
+    <div className="section-heading">
+      <div><span className="kicker">YOUR NEXT CHAPTER</span><h2>A community for every side of you.</h2><p>Meet people who share your interests, your ambitions, and your kind of energy.</p></div>
+      <a className="section-link" href="#join">Explore all communities <ArrowUpRight size={16}/></a>
+    </div>
+    <div className="community-grid">{communities.map((community, index) => {
+      const id = community._id || community.name;
+      const isJoined = joined.includes(community._id);
+      const initials = community.initials || community.name.split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase();
+      return <article className="community-card" key={id}>
+        <div className={"community-art " + (community.tone || ["violet","mint","peach"][index % 3])}><span>{initials}</span><i/><b/></div>
+        <div className="community-info"><small>{community.category}</small><h3>{community.name}</h3><p>{community.description}</p>
+          <div className="community-bottom"><span><Users size={14}/> {community.memberCount ?? "—"} members</span>
+            <button className={isJoined ? "join joined" : "join"} disabled={previewMode} onClick={() => joinCommunity(community)}>{isJoined ? <><Check size={13}/> Joined</> : previewMode ? "Preview" : "Join community"}</button>
+          </div>
+        </div>
+      </article>;
+    })}</div>
+    {message && <p className="community-feedback" role="status">{message}</p>}
+    {previewMode && <p className="preview-note">Community examples are shown in preview mode while the database is not connected.</p>}
+  </section>;
+}

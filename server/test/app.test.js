@@ -56,3 +56,21 @@ test("login rejects missing credentials before database access", async () => {
   assert.equal(response.status, 400);
   assert.equal(body.success, false);
 });
+
+test("session restoration rejects requests without a session cookie", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/auth/me`);
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
+
+test("joining a community requires authentication", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/communities/507f1f77bcf86cd799439011/join`, {
+    method: "POST"
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
