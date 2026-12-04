@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Bell, Globe2, Heart, Menu, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 import api from "../../members/Member-02/frontend/api.js";
+import Brand from "../../members/Member-01/frontend/Brand.jsx";
 import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
 import CommunitySection from "../../members/Member-05/frontend/CommunitySection.jsx";
 import FeedSection from "../../members/Member-06/frontend/FeedSection.jsx";
 import DiscoverySection from "../../members/Member-07/frontend/DiscoverySection.jsx";
 import BusinessDirectory from "../../members/Member-08/frontend/BusinessDirectory.jsx";
 import AdminPanel, { NotificationCenter } from "../../members/Member-09/frontend/AdminPanel.jsx";
-
-function Brand() {
-  return <a className="brand" href="#top" aria-label="MosaicLink home"><span className="brand-mark"><i/><i/><i/><b/></span><span>Mosaic<span>Link</span></span></a>;
-}
 
 function Header({ user, onAuth, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
