@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Heart, MessageCircle, Send, Users } from "lucide-react";
 import api from "../../Member-02/frontend/api.js";
+import { ReportAction } from "../../Member-09/frontend/AdminPanel.jsx";
 
 const previewPosts = [
   { _id: "preview-1", author: { name: "Amina K." }, body: "A reminder that community is built in the small moments: showing up, sharing what you know, and making room for someone new.", community: { name: "Creative Minds Collective" }, reactions: [{kind:"support"}], createdAt: new Date().toISOString() },
@@ -65,7 +66,7 @@ export default function FeedSection({ user, onAuth }) {
           <div className="composer-body"><textarea aria-label="Write a community post" placeholder={user ? "What's on your mind?" : "Sign in to share something with the community."} value={draft} onChange={event=>setDraft(event.target.value)} disabled={!user || previewMode} maxLength="5000"/><div className="composer-footer"><span>{previewMode ? "Connect the API to publish posts" : "Keep it kind. Keep it constructive."}</span><button className="button button-primary" disabled={!draft.trim() || sending || previewMode}>{sending ? "Publishing…" : "Share post"} <Send size={14}/></button></div></div>
         </form>
         {error && <p className="feed-error" role="alert">{error}</p>}
-        {posts.map(post=><article className="post-card" key={post._id}><div className="post-author"><span className="post-avatar">{post.author?.name?.slice(0,1).toUpperCase() || "M"}</span><div><strong>{post.author?.name || "MosaicLink member"}</strong><small>{post.community?.name || "Community feed"} · {new Date(post.createdAt).toLocaleDateString()}</small></div></div><p className="post-body">{post.body}</p><div className="post-actions"><button className={liked.includes(post._id)?"post-action active":"post-action"} onClick={()=>reactToPost(post)}><Heart size={16}/> {post.reactions?.length || 0} appreciations</button><span className="post-action"><MessageCircle size={16}/> Join the conversation</span></div></article>)}
+        {posts.map(post=><article className="post-card" key={post._id}><div className="post-author"><span className="post-avatar">{post.author?.name?.slice(0,1).toUpperCase() || "M"}</span><div><strong>{post.author?.name || "MosaicLink member"}</strong><small>{post.community?.name || "Community feed"} · {new Date(post.createdAt).toLocaleDateString()}</small></div></div><p className="post-body">{post.body}</p><div className="post-actions"><button className={liked.includes(post._id)?"post-action active":"post-action"} onClick={()=>reactToPost(post)}><Heart size={16}/> {post.reactions?.length || 0} appreciations</button><span className="post-action"><MessageCircle size={16}/> Join the conversation</span><ReportAction targetType="post" targetId={post._id} user={user}/></div></article>)}
         {previewMode && <p className="preview-note">These are sample conversations. Live posts will appear when the database is connected.</p>}
         {!previewMode && posts.length===0 && <div className="feed-empty"><Users size={22}/><strong>You're early to the conversation.</strong><span>Be the first to share something with the community.</span></div>}
       </div>

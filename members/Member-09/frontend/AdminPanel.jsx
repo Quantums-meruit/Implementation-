@@ -44,6 +44,42 @@ export function NotificationCenter({ user }) {
   </div>;
 }
 
+export function ReportAction({ targetType, targetId, user }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("spam");
+  const [details, setDetails] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+
+  if (!user) return null;
+
+  async function submit(event) {
+    event.preventDefault();
+    setSending(true);
+    setMessage("");
+    try {
+      const response = await api.post("/reports", { targetType, targetId, reason, details });
+      setMessage(response.data.message);
+      setDetails("");
+      setOpen(false);
+    } catch (error) {
+      setMessage(error.response?.data?.message || "Your report could not be submitted.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return <div className="report-action-wrap">
+    <button className="report-link" onClick={()=>setOpen(value=>!value)}>Report</button>
+    {open&&<form className="report-form" onSubmit={submit}>
+      <label>Reason<select value={reason} onChange={event=>setReason(event.target.value)}><option value="spam">Spam</option><option value="harassment">Harassment</option><option value="misinformation">Misinformation</option><option value="inappropriate">Inappropriate content</option><option value="fraud">Fraud</option><option value="other">Other</option></select></label>
+      <label>Details<textarea value={details} onChange={event=>setDetails(event.target.value)} maxLength={1200} placeholder="Add context to help the moderators review this report."/></label>
+      <div><button type="button" onClick={()=>setOpen(false)}>Cancel</button><button type="submit" disabled={sending}>{sending?"Sending…":"Send report"}</button></div>
+    </form>}
+    {message&&<small className="report-feedback" role="status">{message}</small>}
+  </div>;
+}
+
 export default function AdminPanel({ user }) {
   const [reports, setReports] = useState([]);
   const [status, setStatus] = useState("open");
