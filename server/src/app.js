@@ -1,0 +1,10 @@
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+app.use(express.json());
+app.get("/api/health", (_req, res) => res.status(200).json({ success: true, data: { service: "MosaicLink API", status: "healthy" }, message: "API is ready." }));
+app.use((req, res) => res.status(404).json({ success: false, data: null, message: `Route not found: ${req.method} ${req.originalUrl}` }));
+module.exports = app;
