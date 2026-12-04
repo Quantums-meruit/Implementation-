@@ -63,7 +63,7 @@ export default function ImagePicker({ label, file, onChange, currentUrl = "", en
     {(preview || currentUrl) && <img className="image-picker-preview" src={preview || currentUrl} alt={label + " preview"}/>}
     <label className="image-picker-select"><ImagePlus size={15}/><span>{selectedFile ? "Choose a different image" : "Choose image"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setSelectedFile(event.target.files?.[0] || null)}/></label>
     {endpoint && selectedFile && <button type="button" className="image-picker-action" disabled={busy} onClick={uploadSelected}>{busy ? <LoaderCircle size={14} className="spin"/> : <UploadCloud size={14}/>} Upload image</button>}
-    {endpoint && currentUrl && !file && <button type="button" className="image-picker-remove" disabled={busy} onClick={removeCurrent}><Trash2 size={13}/> Remove image</button>}
+    {endpoint && currentUrl && !selectedFile && <button type="button" className="image-picker-remove" disabled={busy} onClick={removeCurrent}><Trash2 size={13}/> Remove image</button>}
     {message && <small className="image-picker-message" role="status">{message}</small>}
   </div>;
 }
