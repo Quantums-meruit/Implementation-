@@ -4,6 +4,8 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const authRoutes = require("../../members/Member-04/backend/routes/authRoutes");
 const communityRoutes = require("../../members/Member-05/backend/routes/communityRoutes");
+const postRoutes = require("../../members/Member-06/backend/routes/postRoutes");
+const communityRoutes = require("../../members/Member-05/backend/routes/communityRoutes");
 
 const app = express();
 
@@ -24,6 +26,8 @@ const healthResponse = (_req, res) => res.status(200).json({
 app.get("/api/health", healthResponse);
 app.get("/api/v1/health", healthResponse);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/communities", communityRoutes);
+app.use("/api/v1/posts", postRoutes);
 app.use("/api/v1/communities", communityRoutes);
 
 app.use((error, _req, res, _next) => {

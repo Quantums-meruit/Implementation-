@@ -74,3 +74,15 @@ test("joining a community requires authentication", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.success, false);
 });
+
+test("publishing a post requires authentication", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/posts`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ body: "A public post without a signed-in account." })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
