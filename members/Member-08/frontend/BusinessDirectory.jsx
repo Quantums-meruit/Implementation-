@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, BriefcaseBusiness, MapPin, Search } from "lucide-react";
 import api from "../../Member-02/frontend/api.js";
+import ImagePicker, { uploadImage } from "../../Member-01/frontend/ImagePicker.jsx";
 
 const examples = [
   { _id: "sample-a", name: "Umoja Community Kitchen", category: "Food & hospitality", description: "Affordable meals and catering with a community-first approach.", location: "Nairobi, Kenya" },
@@ -16,7 +17,7 @@ export default function BusinessDirectory({ user, onAuth }) {
   const [formOpen, setFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const [draft, setDraft] = useState({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });
+  const [draft, setDraft] = useState({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });\n  const [logoFile, setLogoFile] = useState(null);\n  const [coverFile, setCoverFile] = useState(null);\n  const [galleryFile, setGalleryFile] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +38,7 @@ export default function BusinessDirectory({ user, onAuth }) {
     try {
       const response = await api.post("/businesses", draft);
       setMessage(response.data.message);
-      setDraft({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });
+      setDraft({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });\n      setLogoFile(null); setCoverFile(null); setGalleryFile(null);
       setFormOpen(false);
     } catch (error) { setMessage(error.response?.data?.message || "Your listing could not be submitted."); }
     finally { setSubmitting(false); }
@@ -55,7 +56,7 @@ export default function BusinessDirectory({ user, onAuth }) {
     <label className="directory-search"><Search size={17}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search by name, category or location" aria-label="Search the directory"/></label>
     {preview&&<p className="preview-note">Sample directory cards are shown until approved listings are available.</p>}
     {loading&&<p className="preview-note">Checking for current listings…</p>}
-    <div className="directory-grid">{visible.map(item=><article className="directory-card" key={item._id}><span className="directory-icon"><BriefcaseBusiness size={19}/></span><small>{item.category}</small><h3>{item.name}</h3><p>{item.description}</p><div><MapPin size={14}/>{item.location}</div>{item.website&&<a href={item.website} target="_blank" rel="noreferrer">Visit website <ArrowUpRight size={14}/></a>}</article>)}</div>
+    <div className="directory-grid">{visible.map(item=><article className="directory-card" key={item._id}>{item.coverImageUrl&&<img className="business-cover-photo" src={item.coverImageUrl} alt={item.name + " cover"}/>}<span className="directory-icon">{item.logoUrl?<img src={item.logoUrl} alt={item.name + " logo"}/>:<BriefcaseBusiness size={19}/>}</span><small>{item.category}</small><h3>{item.name}</h3><p>{item.description}</p><div><MapPin size={14}/>{item.location}</div>{item.gallery?.length>0&&<div className="business-gallery">{item.gallery.map(photo=><img key={photo.publicId} src={photo.url} alt={photo.altText || item.name + " gallery photo"}/>)}</div>}{item.website&&<a href={item.website} target="_blank" rel="noreferrer">Visit website <ArrowUpRight size={14}/></a>}</article>)}</div>
     {!visible.length&&!loading&&<div className="feed-empty"><Search size={22}/><strong>No matching listings.</strong><span>Try a different name, category or location.</span></div>}
   </section>;
 }
