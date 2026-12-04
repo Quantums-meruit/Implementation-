@@ -1,7 +1,21 @@
 # Member 2 — Developer experience and frontend integration
 
-**Primary ownership:** frontend environment setup, shared API client, setup guidance, and frontend deployment.
+**Primary ownership:** frontend environment setup, shared API client, setup guidance, frontend deployment and notification-centre interface.
 
-**Tasks:** maintain the frontend environment example, implement a shared API client with a configurable base URL, document Windows/PowerShell setup, configure frontend hosting, and verify frontend-to-API connectivity.
+## Tasks
 
-**Deliverables:** API client, safe environment examples, setup instructions, frontend deployment configuration, and integration verification notes.
+- Keep the frontend environment example safe and limited to variable names/placeholders.
+- Maintain the shared Axios client and configurable API base URL.
+- Document Windows/PowerShell installation and run steps.
+- Configure and verify frontend hosting once the API deployment is available.
+- Build the notification centre UI using Member 9's notification API contract.
+- Verify API connectivity, credentialed requests and helpful loading/error states.
+
+## Current files
+
+- `frontend/api.js` — shared HTTP client.
+- `frontend/NotificationCenter.jsx` — signed-in notification panel and read-state actions.
+- `../../client/.env.example` — frontend environment placeholder.
+- `../../docs/DEVELOPMENT.md` — local setup and run guide.
+
+Do not commit real secrets or deployment credentials.

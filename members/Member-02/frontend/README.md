@@ -1,3 +1,3 @@
-# Frontend integration workspace
+# Frontend integration
 
-Own the shared API client, frontend environment example, local setup guide and frontend hosting configuration. Feature owners should import the shared client rather than creating separate fetch wrappers.
+This workspace contains the shared API client and the signed-in notification centre. Feature components should use the API client rather than creating separate Axios instances. The API base URL is read from `VITE_API_URL`, and credentialed requests carry the HTTP-only session cookie.

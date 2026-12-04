@@ -7,7 +7,8 @@ import CommunitySection from "../../members/Member-05/frontend/CommunitySection.
 import FeedSection from "../../members/Member-06/frontend/FeedSection.jsx";
 import DiscoverySection from "../../members/Member-07/frontend/DiscoverySection.jsx";
 import BusinessDirectory from "../../members/Member-08/frontend/BusinessDirectory.jsx";
-import AdminPanel, { NotificationCenter } from "../../members/Member-09/frontend/AdminPanel.jsx";
+import AdminPanel from "../../members/Member-09/frontend/AdminPanel.jsx";
+import NotificationCenter from "../../members/Member-02/frontend/NotificationCenter.jsx";
 
 function Header({ user, onAuth, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);

@@ -7,28 +7,29 @@ mosaiclink/
 ├── client/                         # Vite + React application shell
 ├── server/                         # Express API application
 ├── members/
-│   ├── Member-01/                  # Shared product foundation and integration
-│   ├── Member-02/                  # API client, setup, deployment, notifications
+│   ├── Member-01/                  # Brand, design system and integration
+│   ├── Member-02/                  # API client, setup, frontend hosting and notifications UI
 │   ├── Member-03/                  # Database and backend platform
 │   ├── Member-04/                  # Authentication and profiles
 │   ├── Member-05/                  # Communities and memberships
-│   ├── Member-06/                  # Feed and conversations
+│   ├── Member-06/                  # Feed, conversations and report entry point
 │   ├── Member-07/                  # Events and opportunities
 │   ├── Member-08/                  # Local directory
-│   └── Member-09/                  # Administration and moderation
+│   └── Member-09/                  # Moderation and administration
 └── docs/                           # Shared architecture and team decisions
 ```
 
-Each member workspace is the primary home for that member's owned feature code. The client and server folders contain only the application entry points and shared runtime configuration needed to compose those modules.
+Each numbered member workspace is the primary home for that member's owned feature code. The client and server folders contain the composition points and shared runtime configuration.
 
 ## Runtime boundaries
 
-- The React/Vite client serves the web interface.
-- The Express server exposes JSON endpoints under `/api/v1`.
-- MongoDB stores users, communities, memberships, posts, comments, events, registrations, opportunities, applications, directory listings, reports and notifications.
-- Member-owned feature modules register routes and UI components through agreed integration points; they should not create competing app instances or duplicate shared infrastructure.
+- React/Vite serves the responsive web application.
+- Express exposes JSON endpoints under `/api/v1`.
+- MongoDB stores users, communities, memberships, posts, comments, events, registrations, opportunities, applications, business listings, reports and notifications.
+- Feature modules export routers and UI components; the shared application mounts and composes them.
+- The shared API client sends the HTTP-only session cookie with authenticated requests.
 
-## Initial API contract
+## Shared response contract
 
 Success:
 ```json
@@ -37,30 +38,32 @@ Success:
 
 Failure:
 ```json
-{ "success": false, "data": null, "message": "Request could not be completed.", "errors": [] }
+{ "success": false, "data": null, "message": "Request could not be completed." }
 ```
 
 ## Security principles
 
-- Passwords are hashed using a suitable password-hashing algorithm; plaintext passwords are never stored.
-- Authentication is validated on the server for every protected request.
-- Role and ownership checks happen in backend middleware or service logic.
-- Request bodies are validated before database writes.
+- Passwords are hashed; plaintext passwords are never stored.
+- Protected requests are authenticated on the server.
+- Role and ownership checks happen in backend middleware or feature logic.
+- Request bodies and identifiers are validated before database writes.
 - Secrets are supplied through environment variables and excluded from Git.
-- CORS is restricted to approved frontend origins.
-- Sensitive moderation and account actions should be auditable.
+- CORS is restricted to the configured frontend origin.
+- Reports and moderation decisions are stored for later review.
 
 ## Product modules
 
 1. Identity and profiles
 2. Community discovery and membership
-3. Social feed and conversations
+3. Social feed, comments and reactions
 4. Events and attendance
 5. Opportunities and applications
 6. Local business/service directory
 7. Notifications
 8. Reports, moderation and administration
 
-## Current implementation boundary
+## Implementation status
 
-The repository currently contains the initial brand-led landing experience, a minimal Express health endpoint, environment examples, a shared API client workspace and the numbered member ownership structure. Feature data shown on the landing page is demonstration content; it is not yet backed by MongoDB or live APIs. Authentication and feature modules are scheduled for subsequent phases.
+The repository now contains the responsive MosaicLink landing experience, database-backed API modules for identity, communities, feed, events, opportunities and directory listings, plus notifications and report moderation endpoints. The interface includes sample cards when live data is not available; those samples are clearly marked as previews.
+
+A configured MongoDB instance is still required to verify complete database-backed user journeys. Hosting configuration is included, but deployment URLs must only be added after the services are actually deployed and tested.
