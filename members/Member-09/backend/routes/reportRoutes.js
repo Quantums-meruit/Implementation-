@@ -93,7 +93,7 @@ router.patch("/:id", requireAuth, requireRole("admin", "moderator"), async (req,
 
     const report = await Report.findByIdAndUpdate(
       currentReport._id,
-      { $set: { status, reviewNote: reviewNote.trim(), reviewedBy: req.user._id } },
+      { $set: { status, reviewNote: reviewNote.trim(), reviewedBy: req.user._id, moderationAction: action, reviewedAt: new Date() } },
       { new: true, runValidators: true }
     ).populate("reporter", "name email").populate("reviewedBy", "name");
     if (!report) return res.status(404).json({ success: false, data: null, message: "Open report not found." });

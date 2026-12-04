@@ -8,7 +8,9 @@ const businessSchema = new mongoose.Schema({
   website: { type: String, trim: true, maxlength: 300, default: "" },
   contactEmail: { type: String, trim: true, lowercase: true, maxlength: 254, default: "" },
   submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" }
+  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  reviewedAt: { type: Date, default: null }
 }, { timestamps: true });
 
 businessSchema.index({ name: "text", description: "text", category: "text", location: "text" });

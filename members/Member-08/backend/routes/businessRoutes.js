@@ -79,7 +79,7 @@ router.patch("/:id/review", requireAuth, requireRole("admin", "moderator"), asyn
     }
     const business = await Business.findOneAndUpdate(
       { _id: req.params.id, status: "pending" },
-      { $set: { status } },
+      { $set: { status, reviewedBy: req.user._id, reviewedAt: new Date() } },
       { new: true, runValidators: true }
     );
     if (!business) return res.status(404).json({ success: false, data: null, message: "Pending listing not found." });

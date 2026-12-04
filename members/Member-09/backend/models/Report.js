@@ -8,7 +8,9 @@ const reportSchema = new mongoose.Schema({
   details: { type: String, trim: true, maxlength: 1200, default: "" },
   status: { type: String, enum: ["open", "reviewing", "resolved", "dismissed"], default: "open" },
   reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
-  reviewNote: { type: String, trim: true, maxlength: 1200, default: "" }
+  reviewNote: { type: String, trim: true, maxlength: 1200, default: "" },
+  moderationAction: { type: String, enum: ["", "suspend", "hide", "cancel", "reject", "close"], default: "" },
+  reviewedAt: { type: Date, default: null }
 }, { timestamps: true });
 
 reportSchema.index({ status: 1, createdAt: -1 });
