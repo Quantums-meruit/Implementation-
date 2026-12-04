@@ -26,6 +26,11 @@ export default function DiscoverySection({ user, onAuth }) {
   const [opportunitiesPreview, setOpportunitiesPreview] = useState(true);
   const [saved, setSaved] = useState([]);
   const [notice, setNotice] = useState("");
+  const [eventFormOpen, setEventFormOpen] = useState(false);
+  const [opportunityFormOpen, setOpportunityFormOpen] = useState(false);
+  const [eventDraft, setEventDraft] = useState({ title: "", description: "", startsAt: "", endsAt: "", venue: "Online", capacity: "" });
+  const [opportunityDraft, setOpportunityDraft] = useState({ title: "", description: "", organization: "", category: "internship", location: "Remote", deadline: "", applicationUrl: "" });
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +42,36 @@ export default function DiscoverySection({ user, onAuth }) {
     }).catch(() => { if (active) setOpportunitiesPreview(true); });
     return () => { active = false; };
   }, []);
+
+  async function createEvent(event) {
+    event.preventDefault();
+    if (!user) { onAuth("login"); return; }
+    setSaving(true);
+    try {
+      const payload = { ...eventDraft, startsAt: new Date(eventDraft.startsAt).toISOString(), endsAt: new Date(eventDraft.endsAt).toISOString(), capacity: eventDraft.capacity ? Number(eventDraft.capacity) : null };
+      const response = await api.post("/events", payload);
+      setEvents(current => [...current, response.data.data.event].sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt)));
+      setEventFormOpen(false);
+      setEventDraft({ title: "", description: "", startsAt: "", endsAt: "", venue: "Online", capacity: "" });
+      setNotice("Your event has been published.");
+    } catch (error) { setNotice(error.response?.data?.message || "The event could not be published."); }
+    finally { setSaving(false); }
+  }
+
+  async function createOpportunity(event) {
+    event.preventDefault();
+    if (!user) { onAuth("login"); return; }
+    setSaving(true);
+    try {
+      const payload = { ...opportunityDraft, deadline: opportunityDraft.deadline || null };
+      const response = await api.post("/opportunities", payload);
+      setOpportunities(current => [response.data.data.opportunity, ...current]);
+      setOpportunityFormOpen(false);
+      setOpportunityDraft({ title: "", description: "", organization: "", category: "internship", location: "Remote", deadline: "", applicationUrl: "" });
+      setNotice("Your opportunity has been published.");
+    } catch (error) { setNotice(error.response?.data?.message || "The opportunity could not be published."); }
+    finally { setSaving(false); }
+  }
 
   async function register(event) {
     if (!user) { onAuth("login"); return; }
@@ -62,10 +97,11 @@ export default function DiscoverySection({ user, onAuth }) {
 
   return <>
     <section className="opportunities" id="opportunities"><div className="opportunity-layout">
-      <div><span className="kicker">ROOM TO GROW</span><h2>Good things happen when doors open.</h2><p>Find opportunities shared by people and organizations in your corner of the world.</p><a className="button button-outline" href="#events">Explore upcoming events <ArrowRight size={16}/></a></div>
+      <div><span className="kicker">ROOM TO GROW</span><h2>Good things happen when doors open.</h2><p>Find opportunities shared by people and organizations in your corner of the world.</p><div className="discovery-create-actions"><button className="button button-outline" onClick={()=>user?setOpportunityFormOpen(value=>!value):onAuth("login")}>Share an opportunity</button><a className="text-link" href="#events">Explore upcoming events <ArrowRight size={16}/></a></div></div>
       <div className="opportunity-list">{opportunities.map(item=><article className="opportunity-card" key={item._id}><span className="opportunity-icon violet"><Sparkles/></span><div><small>{item.category}</small><h3>{item.title}</h3><p>{item.organization} · {item.location}</p></div><button className={saved.includes(item._id)?"save saved":"save"} aria-label="Save opportunity" onClick={()=>setSaved(current=>current.includes(item._id)?current.filter(id=>id!==item._id):[...current,item._id])}><Bookmark fill={saved.includes(item._id)?"currentColor":"none"}/></button><button className="mini-action" disabled={opportunitiesPreview} onClick={()=>apply(item)}>I'm interested</button></article>)}</div>
-    </div>{opportunitiesPreview&&<p className="preview-note">Sample opportunities are shown until live opportunity data is available.</p>}</section>
-    <section className="section events" id="events"><div className="section-heading"><div><span className="kicker">GET OUT THERE</span><h2>Make room for moments.</h2><p>Meet up, learn something new, or turn a shared idea into something real.</p></div><a className="section-link" href="#join">See all events <ArrowUpRight size={16}/></a></div>
+    </div>{opportunityFormOpen&&<form className="discovery-form" onSubmit={createOpportunity}><h3>Share an opportunity</h3><label>Title<input required maxLength="140" value={opportunityDraft.title} onChange={e=>setOpportunityDraft(v=>({...v,title:e.target.value}))}/></label><label>Organization<input required maxLength="140" value={opportunityDraft.organization} onChange={e=>setOpportunityDraft(v=>({...v,organization:e.target.value}))}/></label><label>Category<select value={opportunityDraft.category} onChange={e=>setOpportunityDraft(v=>({...v,category:e.target.value}))}><option value="job">Job</option><option value="internship">Internship</option><option value="scholarship">Scholarship</option><option value="volunteering">Volunteering</option><option value="grant">Grant</option><option value="other">Other</option></select></label><label>Location<input maxLength="140" value={opportunityDraft.location} onChange={e=>setOpportunityDraft(v=>({...v,location:e.target.value}))}/></label><label className="wide">Description<textarea required minLength="20" maxLength="4000" value={opportunityDraft.description} onChange={e=>setOpportunityDraft(v=>({...v,description:e.target.value}))}/></label><label>Application deadline<input type="date" value={opportunityDraft.deadline} onChange={e=>setOpportunityDraft(v=>({...v,deadline:e.target.value}))}/></label><label>Application URL<input type="url" value={opportunityDraft.applicationUrl} onChange={e=>setOpportunityDraft(v=>({...v,applicationUrl:e.target.value}))} placeholder="https://…"/></label><button className="button button-primary" disabled={saving}>{saving?"Publishing…":"Publish opportunity"}</button></form>}{opportunitiesPreview&&<p className="preview-note">Sample opportunities are shown until live opportunity data is available.</p>}</section>
+    <section className="section events" id="events"><div className="section-heading"><div><span className="kicker">GET OUT THERE</span><h2>Make room for moments.</h2><p>Meet up, learn something new, or turn a shared idea into something real.</p></div><button className="section-link create-community-toggle" onClick={()=>user?setEventFormOpen(value=>!value):onAuth("login")}>Host an event <ArrowUpRight size={16}/></button></div>
+      {eventFormOpen&&<form className="discovery-form" onSubmit={createEvent}><h3>Bring people together</h3><label>Event title<input required maxLength="140" value={eventDraft.title} onChange={e=>setEventDraft(v=>({...v,title:e.target.value}))}/></label><label>Venue or meeting link<input maxLength="180" value={eventDraft.venue} onChange={e=>setEventDraft(v=>({...v,venue:e.target.value}))}/></label><label>Starts<input type="datetime-local" required value={eventDraft.startsAt} onChange={e=>setEventDraft(v=>({...v,startsAt:e.target.value}))}/></label><label>Ends<input type="datetime-local" required value={eventDraft.endsAt} onChange={e=>setEventDraft(v=>({...v,endsAt:e.target.value}))}/></label><label>Capacity (optional)<input type="number" min="1" value={eventDraft.capacity} onChange={e=>setEventDraft(v=>({...v,capacity:e.target.value}))}/></label><label className="wide">Description<textarea required minLength="20" maxLength="4000" value={eventDraft.description} onChange={e=>setEventDraft(v=>({...v,description:e.target.value}))}/></label><button className="button button-primary" disabled={saving}>{saving?"Publishing…":"Publish event"}</button></form>}
       <div className="event-grid">{events.map(event=>{const date=dateParts(event.startsAt);return <article className="event-card" key={event._id}><div className="event-date"><strong>{date.day}</strong><small>{date.month}</small></div><div className="event-copy"><small>COMMUNITY EVENT</small><h3>{event.title}</h3><p><Compass size={14}/>{event.venue}</p><span className="event-count">{event.registeredCount || 0} interested</span></div><button className="round-arrow" onClick={()=>register(event)} disabled={eventsPreview} aria-label={"Register for "+event.title}><CalendarDays/></button></article>;})}</div>
       {eventsPreview&&<p className="preview-note">Sample events are shown until live event data is available.</p>}
     </section>

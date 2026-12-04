@@ -13,6 +13,9 @@ export default function CommunitySection({ user, onAuth }) {
   const [previewMode, setPreviewMode] = useState(true);
   const [joined, setJoined] = useState([]);
   const [message, setMessage] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState({ name: "", description: "", category: "", visibility: "public" });
 
   useEffect(() => {
     let active = true;
@@ -27,6 +30,22 @@ export default function CommunitySection({ user, onAuth }) {
       });
     return () => { active = false; };
   }, []);
+
+  async function createCommunity(event) {
+    event.preventDefault();
+    if (!user) { onAuth("login"); return; }
+    setSaving(true);
+    setMessage("");
+    try {
+      const response = await api.post("/communities", draft);
+      setCommunities(current => [response.data.data.community, ...current]);
+      setDraft({ name: "", description: "", category: "", visibility: "public" });
+      setCreating(false);
+      setMessage("Your community has been created.");
+    } catch (error) {
+      setMessage(error.response?.data?.message || "Your community could not be created.");
+    } finally { setSaving(false); }
+  }
 
   async function joinCommunity(community) {
     if (!user) {
@@ -47,8 +66,9 @@ export default function CommunitySection({ user, onAuth }) {
   return <section className="section" id="communities">
     <div className="section-heading">
       <div><span className="kicker">YOUR NEXT CHAPTER</span><h2>A community for every side of you.</h2><p>Meet people who share your interests, your ambitions, and your kind of energy.</p></div>
-      <a className="section-link" href="#join">Explore all communities <ArrowUpRight size={16}/></a>
+      <button className="section-link create-community-toggle" onClick={()=>user?setCreating(value=>!value):onAuth("login")}>{creating?"Close form":"Start a community"} <ArrowUpRight size={16}/></button>
     </div>
+    {creating&&<form className="community-create-form" onSubmit={createCommunity}><div><strong>Give your community a starting point.</strong><p>Choose a clear name and tell people what brings you together.</p></div><label>Community name<input value={draft.name} onChange={event=>setDraft(current=>({...current,name:event.target.value}))} maxLength="100" required placeholder="e.g. Nairobi Creators Circle"/></label><label>Category<input value={draft.category} onChange={event=>setDraft(current=>({...current,category:event.target.value}))} maxLength="60" required placeholder="e.g. Arts & creativity"/></label><label className="community-description">Description<textarea value={draft.description} onChange={event=>setDraft(current=>({...current,description:event.target.value}))} minLength="20" maxLength="1200" required placeholder="What is this community about?"/></label><label>Visibility<select value={draft.visibility} onChange={event=>setDraft(current=>({...current,visibility:event.target.value}))}><option value="public">Public — anyone can join</option><option value="private">Private — members request access</option></select></label><button className="button button-primary" disabled={saving}>{saving?"Creating…":"Create community"}</button></form>}
     <div className="community-grid">{communities.map((community, index) => {
       const id = community._id || community.name;
       const isJoined = joined.includes(community._id);

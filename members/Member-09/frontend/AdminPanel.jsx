@@ -40,6 +40,7 @@ export function ReportAction({ targetType, targetId, user }) {
 
 export default function AdminPanel({ user }) {
   const [reports, setReports] = useState([]);
+  const [businesses, setBusinesses] = useState([]);
   const [status, setStatus] = useState("open");
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState("");
@@ -56,6 +57,27 @@ export default function AdminPanel({ user }) {
     return () => { active = false; };
   }, [user, status]);
 
+  useEffect(() => {
+    if (!user || !["admin","moderator"].includes(user.role)) return;
+    let active = true;
+    api.get("/businesses/pending").then(response => {
+      if (active) setBusinesses(response.data.data.businesses);
+    }).catch(() => {
+      if (active) setNotice("Pending directory listings could not be loaded.");
+    });
+    return () => { active = false; };
+  }, [user]);
+
+  async function reviewBusiness(business, status) {
+    try {
+      const response = await api.patch(`/businesses/${business._id}/review`, { status });
+      setBusinesses(current => current.filter(item => item._id !== business._id));
+      setNotice(response.data.message);
+    } catch (error) {
+      setNotice(error.response?.data?.message || "The listing review could not be saved.");
+    }
+  }
+
   async function review(report, nextStatus) {
     try {
       const response = await api.patch(`/reports/${report._id}`, { status: nextStatus });
@@ -71,5 +93,7 @@ export default function AdminPanel({ user }) {
     <div className="moderation-toolbar"><div className="moderation-tabs">{["open","reviewing","resolved","dismissed"].map(value=><button className={status===value?"selected":""} key={value} onClick={()=>setStatus(value)}>{value}</button>)}</div><span>{reports.length} reports</span></div>
     {notice&&<p className="moderation-notice" role="status">{notice}</p>}
     {loading?<p className="moderation-empty">Loading moderation queue…</p>:reports.length===0?<p className="moderation-empty">No reports in this queue. You're up to date.</p>:<div className="report-list">{reports.map(report=><article className="report-card" key={report._id}><div className="report-meta"><span>{report.targetType} · {report.reason}</span><small>Submitted by {report.reporter?.name||"A member"} · {new Date(report.createdAt).toLocaleDateString()}</small></div><p>{report.details||"No additional details were provided."}</p><code>{report.targetId}</code><div className="report-actions">{status==="open"&&<button onClick={()=>review(report,"reviewing")}>Start review</button>}<button onClick={()=>review(report,"resolved")}>Resolve</button><button className="subtle" onClick={()=>review(report,"dismissed")}>Dismiss</button></div></article>)}</div>}
+    <div className="section-heading directory-review-heading"><div><span className="kicker">DIRECTORY QUALITY</span><h2>Listing approvals.</h2><p>Check new local listings before they become visible to everyone.</p></div><span className="moderation-label">{businesses.length} awaiting review</span></div>
+    {businesses.length===0?<p className="moderation-empty">No new directory listings need review.</p>:<div className="report-list">{businesses.map(business=><article className="report-card" key={business._id}><div className="report-meta"><span>{business.category}</span><small>Submitted by {business.submittedBy?.name||"A member"}</small></div><h3>{business.name}</h3><p>{business.description}</p><small>{business.location}</small><div className="report-actions"><button onClick={()=>reviewBusiness(business,"approved")}>Approve listing</button><button className="subtle" onClick={()=>reviewBusiness(business,"rejected")}>Reject</button></div></article>)}</div>
   </section>;
 }

@@ -156,3 +156,10 @@ test("profile updates require an authenticated session", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.success, false);
 });
+
+test("pending directory listings require an authenticated moderator", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/businesses/pending`);
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});

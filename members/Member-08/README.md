@@ -1,5 +1,13 @@
 # Member 8 — Local directory and discovery
 
-**Primary ownership:** local organizations, businesses, services, directory search, and discovery filters.
+**Primary ownership:** business/organization listings, directory search and location/category discovery.
 
-**Tasks:** directory listings, organization profiles, categories, location-aware filters, contact information, empty states, and tests.
+## Responsibilities
+
+- Display approved directory listings and support search.
+- Allow signed-in members to submit a business or organization listing.
+- Keep new listings hidden until a moderator approves them.
+- Validate contact details and URLs.
+- Coordinate the listing approval API with Member 9.
+
+**Main workspace:** `backend/models`, `backend/routes/businessRoutes.js`, and `frontend/BusinessDirectory.jsx`.

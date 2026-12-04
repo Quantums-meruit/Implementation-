@@ -1,6 +1,8 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const Business = require("../models/Business");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
+const requireRole = require("../../../Member-09/backend/middleware/requireRole");
 
 const router = express.Router();
 
@@ -50,6 +52,37 @@ router.post("/", requireAuth, async (req, res, next) => {
     });
 
     res.status(201).json({ success: true, data: { business }, message: "Your listing was submitted for review." });
+  } catch (error) { next(error); }
+});
+
+
+router.get("/pending", requireAuth, requireRole("admin", "moderator"), async (_req, res, next) => {
+  try {
+    const businesses = await Business.find({ status: "pending" })
+      .populate("submittedBy", "name email")
+      .sort({ createdAt: 1 })
+      .limit(60)
+      .lean();
+    res.json({ success: true, data: { businesses }, message: "Pending directory listings loaded." });
+  } catch (error) { next(error); }
+});
+
+router.patch("/:id/review", requireAuth, requireRole("admin", "moderator"), async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, data: null, message: "Invalid listing identifier." });
+    }
+    const { status } = req.body || {};
+    if (!["approved", "rejected"].includes(status)) {
+      return res.status(400).json({ success: false, data: null, message: "Choose approved or rejected." });
+    }
+    const business = await Business.findOneAndUpdate(
+      { _id: req.params.id, status: "pending" },
+      { $set: { status } },
+      { new: true, runValidators: true }
+    );
+    if (!business) return res.status(404).json({ success: false, data: null, message: "Pending listing not found." });
+    res.json({ success: true, data: { business }, message: "Directory listing " + status + "." });
   } catch (error) { next(error); }
 });
 

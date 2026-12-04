@@ -8,11 +8,15 @@ const examples = [
   { _id: "sample-c", name: "Northstar Creative Lab", category: "Creative services", description: "Brand, design and digital support for growing local initiatives.", location: "Nairobi, Kenya" }
 ];
 
-export default function BusinessDirectory() {
+export default function BusinessDirectory({ user, onAuth }) {
   const [businesses, setBusinesses] = useState(examples);
   const [query, setQuery] = useState("");
   const [preview, setPreview] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [draft, setDraft] = useState({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });
 
   useEffect(() => {
     let active = true;
@@ -25,13 +29,29 @@ export default function BusinessDirectory() {
     return () => { active = false; };
   }, []);
 
+  async function submitListing(event) {
+    event.preventDefault();
+    if (!user) { onAuth("login"); return; }
+    setSubmitting(true);
+    setMessage("");
+    try {
+      const response = await api.post("/businesses", draft);
+      setMessage(response.data.message);
+      setDraft({ name: "", category: "", description: "", location: "", website: "", contactEmail: "" });
+      setFormOpen(false);
+    } catch (error) { setMessage(error.response?.data?.message || "Your listing could not be submitted."); }
+    finally { setSubmitting(false); }
+  }
+
   const visible = businesses.filter(item => {
     const text = `${item.name} ${item.category} ${item.description} ${item.location}`.toLowerCase();
     return text.includes(query.toLowerCase());
   });
 
   return <section className="section directory-section" id="directory">
-    <div className="section-heading"><div><span className="kicker">LOCAL KNOW-HOW, CLOSER TO HOME</span><h2>Discover people doing good work.</h2><p>Find useful services, organizations and local businesses recommended by the communities around you.</p></div><span className="directory-count"><BriefcaseBusiness size={15}/> {businesses.length} listings</span></div>
+    <div className="section-heading"><div><span className="kicker">LOCAL KNOW-HOW, CLOSER TO HOME</span><h2>Discover people doing good work.</h2><p>Find useful services, organizations and local businesses recommended by the communities around you.</p></div><div className="directory-heading-actions"><span className="directory-count"><BriefcaseBusiness size={15}/> {businesses.length} listings</span><button className="section-link create-community-toggle" onClick={()=>user?setFormOpen(value=>!value):onAuth("login")}>Add a listing <ArrowUpRight size={16}/></button></div></div>
+    {formOpen&&<form className="directory-submit-form" onSubmit={submitListing}><h3>Put your work on the map.</h3><label>Business or organization name<input required maxLength="140" value={draft.name} onChange={e=>setDraft(v=>({...v,name:e.target.value}))}/></label><label>Category<input required maxLength="80" value={draft.category} onChange={e=>setDraft(v=>({...v,category:e.target.value}))}/></label><label>Location<input required maxLength="180" value={draft.location} onChange={e=>setDraft(v=>({...v,location:e.target.value}))}/></label><label>Website<input type="url" value={draft.website} onChange={e=>setDraft(v=>({...v,website:e.target.value}))} placeholder="https://…"/></label><label>Contact email<input type="email" value={draft.contactEmail} onChange={e=>setDraft(v=>({...v,contactEmail:e.target.value}))}/></label><label className="wide">Description<textarea required minLength="20" maxLength="2000" value={draft.description} onChange={e=>setDraft(v=>({...v,description:e.target.value}))}/></label><button className="button button-primary" disabled={submitting}>{submitting?"Submitting…":"Submit for review"}</button></form>}
+    {message&&<p className="directory-message" role="status">{message}</p>}
     <label className="directory-search"><Search size={17}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search by name, category or location" aria-label="Search the directory"/></label>
     {preview&&<p className="preview-note">Sample directory cards are shown until approved listings are available.</p>}
     {loading&&<p className="preview-note">Checking for current listings…</p>}

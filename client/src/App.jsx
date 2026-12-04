@@ -87,7 +87,7 @@ export default function App() {
       <CommunitySection user={user} onAuth={setAuthMode}/>
       <FeedSection user={user} onAuth={setAuthMode}/>
       <DiscoverySection user={user} onAuth={setAuthMode}/>
-      <BusinessDirectory/>
+      <BusinessDirectory user={user} onAuth={setAuthMode}/>
       <AdminPanel user={user}/>
       <Join onAuth={setAuthMode}/>
     </main>
