@@ -87,6 +87,7 @@ export default function CommunitySection({ user, onAuth }) {
           <div className="community-bottom"><span><Users size={14}/> {community.memberCount ?? "—"} members</span>
             <button className={isJoined ? "join joined" : "join"} disabled={previewMode} onClick={() => joinCommunity(community)}>{isJoined ? <><Check size={13}/> Joined</> : previewMode ? "Preview" : "Join community"}</button>
           </div>
+          {user && community._id && (user.role === "admin" || user.role === "moderator" || String(community.createdBy?._id || community.createdBy) === String(user.id)) && <div className="community-image-tools"><ImagePicker label="Community cover" endpoint={`/media/communities/${community._id}/cover`} currentUrl={community.coverImageUrl} onUploaded={result=>setCommunities(current=>current.map(item=>item._id===community._id?{...item,coverImageUrl:result.imageUrl}:item))} onRemoved={()=>setCommunities(current=>current.map(item=>item._id===community._id?{...item,coverImageUrl:""}:item))}/><ImagePicker label="Community logo" endpoint={`/media/communities/${community._id}/avatar`} currentUrl={community.avatarImageUrl} onUploaded={result=>setCommunities(current=>current.map(item=>item._id===community._id?{...item,avatarImageUrl:result.imageUrl}:item))} onRemoved={()=>setCommunities(current=>current.map(item=>item._id===community._id?{...item,avatarImageUrl:""}:item))}/></div>}
         </div>
       </article>;
     })}</div>
