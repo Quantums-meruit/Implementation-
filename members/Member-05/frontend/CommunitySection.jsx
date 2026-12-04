@@ -41,8 +41,13 @@ export default function CommunitySection({ user, onAuth }) {
     setMessage("");
     try {
       const response = await api.post("/communities", draft);
-      setCommunities(current => [response.data.data.community, ...current]);
-      setDraft({ name: "", description: "", category: "", visibility: "public" });\n      setCoverFile(null);\n      setAvatarFile(null);
+      let created = response.data.data.community;
+      if (coverFile) { const image = await uploadImage(`/media/communities/${created._id}/cover`, coverFile); created = { ...created, coverImageUrl: image.imageUrl }; }
+      if (avatarFile) { const image = await uploadImage(`/media/communities/${created._id}/avatar`, avatarFile); created = { ...created, avatarImageUrl: image.imageUrl }; }
+      setCommunities(current => [created, ...current]);
+      setDraft({ name: "", description: "", category: "", visibility: "public" });
+      setCoverFile(null);
+      setAvatarFile(null);
       setCreating(false);
       setMessage("Your community has been created.");
     } catch (error) {
