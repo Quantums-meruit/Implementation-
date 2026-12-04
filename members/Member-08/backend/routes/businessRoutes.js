@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Business = require("../models/Business");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
 const requireRole = require("../../../Member-09/backend/middleware/requireRole");
+const createNotification = require("../../../Member-09/backend/services/createNotification");
 
 const router = express.Router();
 
@@ -82,6 +83,7 @@ router.patch("/:id/review", requireAuth, requireRole("admin", "moderator"), asyn
       { new: true, runValidators: true }
     );
     if (!business) return res.status(404).json({ success: false, data: null, message: "Pending listing not found." });
+    await createNotification({ recipient: business.submittedBy, actor: req.user._id, type: "moderation", message: "Your directory listing was " + status + ".", resourceType: "business", resourceId: business._id });
     res.json({ success: true, data: { business }, message: "Directory listing " + status + "." });
   } catch (error) { next(error); }
 });

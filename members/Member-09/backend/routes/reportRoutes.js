@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Report = require("../models/Report");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
 const requireRole = require("../middleware/requireRole");
+const createNotification = require("../services/createNotification");
 const User = require("../../../Member-04/backend/models/User");
 const Community = require("../../../Member-05/backend/models/Community");
 const Post = require("../../../Member-06/backend/models/Post");
@@ -96,6 +97,7 @@ router.patch("/:id", requireAuth, requireRole("admin", "moderator"), async (req,
       { new: true, runValidators: true }
     ).populate("reporter", "name email").populate("reviewedBy", "name");
     if (!report) return res.status(404).json({ success: false, data: null, message: "Open report not found." });
+    await createNotification({ recipient: report.reporter, actor: req.user._id, type: "moderation", message: "A moderator reviewed your report. Status: " + report.status + ".", resourceType: "report", resourceId: report._id });
     res.json({ success: true, data: { report }, message: "Moderation decision saved." });
   } catch (error) { next(error); }
 });
