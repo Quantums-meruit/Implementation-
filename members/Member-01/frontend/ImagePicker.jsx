@@ -18,24 +18,27 @@ export async function removeImage(endpoint, extra = {}) {
 
 export default function ImagePicker({ label, file, onChange, currentUrl = "", endpoint, onUploaded, onRemoved, helper = "JPG, PNG or WebP · up to 5 MB" }) {
   const [preview, setPreview] = useState("");
+  const [internalFile, setInternalFile] = useState(null);
+  const selectedFile = file === undefined ? internalFile : file;
+  const setSelectedFile = nextFile => onChange ? onChange(nextFile) : setInternalFile(nextFile);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!file) { setPreview(""); return undefined; }
-    const url = URL.createObjectURL(file);
+    if (!selectedFile) { setPreview(""); return undefined; }
+    const url = URL.createObjectURL(selectedFile);
     setPreview(url);
     return () => URL.revokeObjectURL(url);
-  }, [file]);
+  }, [selectedFile]);
 
   async function uploadSelected() {
-    if (!file || !endpoint) return;
+    if (!selectedFile || !endpoint) return;
     setBusy(true);
     setMessage("");
     try {
-      const result = await uploadImage(endpoint, file);
+      const result = await uploadImage(endpoint, selectedFile);
       onUploaded?.(result);
-      onChange?.(null);
+      setSelectedFile(null);
       setMessage("Image saved.");
     } catch (error) {
       setMessage(error.response?.data?.message || "The image could not be uploaded.");
@@ -58,8 +61,8 @@ export default function ImagePicker({ label, file, onChange, currentUrl = "", en
   return <div className="image-picker">
     <div className="image-picker-heading"><strong>{label}</strong><small>{helper}</small></div>
     {(preview || currentUrl) && <img className="image-picker-preview" src={preview || currentUrl} alt={label + " preview"}/>}
-    <label className="image-picker-select"><ImagePlus size={15}/><span>{file ? "Choose a different image" : "Choose image"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => onChange?.(event.target.files?.[0] || null)}/></label>
-    {endpoint && file && <button type="button" className="image-picker-action" disabled={busy} onClick={uploadSelected}>{busy ? <LoaderCircle size={14} className="spin"/> : <UploadCloud size={14}/>} Upload image</button>}
+    <label className="image-picker-select"><ImagePlus size={15}/><span>{selectedFile ? "Choose a different image" : "Choose image"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setSelectedFile(event.target.files?.[0] || null)}/></label>
+    {endpoint && selectedFile && <button type="button" className="image-picker-action" disabled={busy} onClick={uploadSelected}>{busy ? <LoaderCircle size={14} className="spin"/> : <UploadCloud size={14}/>} Upload image</button>}
     {endpoint && currentUrl && !file && <button type="button" className="image-picker-remove" disabled={busy} onClick={removeCurrent}><Trash2 size={13}/> Remove image</button>}
     {message && <small className="image-picker-message" role="status">{message}</small>}
   </div>;
