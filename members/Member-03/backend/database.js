@@ -9,6 +9,12 @@ async function connectDatabase() {
 
   await mongoose.connect(uri);
   console.log(`MongoDB connected: ${mongoose.connection.host}`);
+
+  if (process.env.SEED_DEMO_DATA === "true") {
+    const seedDemoData = require("./seedDemoData");
+    await seedDemoData();
+  }
+
   return true;
 }
 

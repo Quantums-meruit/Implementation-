@@ -3,6 +3,7 @@
 ## Before presenting
 
 - Start MongoDB and confirm the local `MONGODB_URI` is set.
+- Set `SEED_DEMO_DATA=true` in `server/.env` before starting the API if you want the sample communities, posts, events, opportunities and directory listings created automatically.
 - Run `npm run dev` from the repository root.
 - Confirm the API health indicator is connected.
 - Register a normal member account and a separate moderator account.

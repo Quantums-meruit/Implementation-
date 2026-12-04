@@ -16,7 +16,7 @@ Copy-Item .\client\.env.example .\client\.env
 Copy-Item .\server\.env.example .\server\.env
 ```
 
-Open `server/.env` and set `MONGODB_URI` and a long, private `JWT_SECRET`. Keep both local environment files out of Git.
+Open `server/.env` and set `MONGODB_URI` and a long, private `JWT_SECRET`. For a classroom walkthrough, set `SEED_DEMO_DATA=true` to add sample content; leave it `false` for a clean database. Keep both local environment files out of Git.
 
 ## Run the application
 
