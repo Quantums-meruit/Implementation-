@@ -1,0 +1,58 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const app = require("../src/app");
+
+let server;
+let baseUrl;
+
+test.before(() => {
+  server = app.listen(0);
+  const address = server.address();
+  baseUrl = `http://127.0.0.1:${address.port}`;
+});
+
+test.after(() => new Promise((resolve, reject) => {
+  server.close(error => error ? reject(error) : resolve());
+}));
+
+test("health endpoint returns the shared success envelope", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/health`);
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.success, true);
+  assert.equal(body.data.status, "healthy");
+});
+
+test("unknown API paths return a structured 404 response", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/not-a-route`);
+  const body = await response.json();
+
+  assert.equal(response.status, 404);
+  assert.equal(body.success, false);
+  assert.equal(body.data, null);
+});
+
+test("registration rejects invalid input before database access", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/auth/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "", email: "not-an-email", password: "short" })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(body.success, false);
+});
+
+test("login rejects missing credentials before database access", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({})
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(body.success, false);
+});

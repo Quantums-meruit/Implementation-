@@ -11,10 +11,15 @@ export default function AuthDialog({ mode, onClose, onAuthenticated }) {
 
   if (!mode) return null;
 
+  function updateField(event) {
+    setForm(current => ({ ...current, [event.target.name]: event.target.value }));
+  }
+
   async function submit(event) {
     event.preventDefault();
     setError("");
     setLoading(true);
+
     try {
       const endpoint = view === "register" ? "/auth/register" : "/auth/login";
       const response = await api.post(endpoint, form);
@@ -33,24 +38,10 @@ export default function AuthDialog({ mode, onClose, onAuthenticated }) {
       <span className="kicker">{view === "register" ? "YOUR NEXT CHAPTER STARTS HERE" : "GOOD TO SEE YOU AGAIN"}</span>
       <h2 id="auth-title">{view === "register" ? "Find your people." : "Welcome back."}</h2>
       <p>{view === "register" ? "Create an account and start finding your community." : "Sign in to pick up where you left off."}</p>
-      <form onSubmit={async event => {
-        event.preventDefault();
-        setError("");
-        setLoading(true);
-        try {
-          const endpoint = view === "register" ? "/auth/register" : "/auth/login";
-          const response = await api.post(endpoint, form);
-          onAuthenticated(response.data.data.user);
-          onClose();
-        } catch (requestError) {
-          setError(requestError.response?.data?.message || "We couldn't complete that request. Check your connection and try again.");
-        } finally {
-          setLoading(false);
-        }
-      }}>
-        {view === "register" && <label>Full name<input name="name" autoComplete="name" value={form.name} onChange={event => setForm(current => ({...current,name:event.target.value}))} required maxLength="80" placeholder="Your name"/></label>}
-        <label>Email address<input name="email" type="email" autoComplete="email" value={form.email} onChange={event => setForm(current => ({...current,email:event.target.value}))} required placeholder="you@example.com"/></label>
-        <label>Password<span className="password-field"><input name="password" type={showPassword ? "text" : "password"} autoComplete={view === "register" ? "new-password" : "current-password"} value={form.password} onChange={event => setForm(current => ({...current,password:event.target.value}))} required minLength="8" placeholder="At least 8 characters"/><button type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>
+      <form onSubmit={submit}>
+        {view === "register" && <label>Full name<input name="name" autoComplete="name" value={form.name} onChange={updateField} required maxLength="80" placeholder="Your name"/></label>}
+        <label>Email address<input name="email" type="email" autoComplete="email" value={form.email} onChange={updateField} required placeholder="you@example.com"/></label>
+        <label>Password<span className="password-field"><input name="password" type={showPassword ? "text" : "password"} autoComplete={view === "register" ? "new-password" : "current-password"} value={form.password} onChange={updateField} required minLength="8" placeholder="At least 8 characters"/><button type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></label>
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Please wait…" : view === "register" ? "Create account" : "Sign in"} <ArrowRight size={16}/></button>
       </form>
