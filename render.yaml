@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mosaicklink-api
+    name: mosaiclink-api
     runtime: node
     plan: free
     buildCommand: npm install
