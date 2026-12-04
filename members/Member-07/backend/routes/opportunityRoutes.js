@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Opportunity = require("../models/Opportunity");
 const OpportunityApplication = require("../models/OpportunityApplication");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
+const createNotification = require("../../../Member-09/backend/services/createNotification");
 
 const router = express.Router();
 
@@ -55,6 +56,7 @@ router.post("/:id/apply", requireAuth, async (req, res, next) => {
       { $set: { message, status: "submitted" } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+    await createNotification({ recipient: opportunity.createdBy, actor: req.user._id, type: "opportunity", message: req.user.name + " expressed interest in " + opportunity.title + ".", resourceType: "opportunity", resourceId: opportunity._id });
     res.status(201).json({ success: true, data: { application }, message: "Your interest has been submitted." });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ success: false, data: null, message: "You have already applied to this opportunity." });

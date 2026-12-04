@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Event = require("../models/Event");
 const EventRegistration = require("../models/EventRegistration");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
+const createNotification = require("../../../Member-09/backend/services/createNotification");
 
 const router = express.Router();
 
@@ -59,6 +60,7 @@ router.post("/:id/register", requireAuth, async (req, res, next) => {
         { $set: { status: "registered" } },
         { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
       );
+      await createNotification({ recipient: event.organizer, actor: req.user._id, type: "event", message: req.user.name + " registered for " + event.title + ".", resourceType: "event", resourceId: event._id });
       return res.status(201).json({ success: true, data: { registration, registeredCount: availableEvent.registeredCount }, message: "You're registered for this event." });
     } catch (error) {
       await Event.updateOne({ _id: event._id }, { $inc: { registeredCount: -1 } });

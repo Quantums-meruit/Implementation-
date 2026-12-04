@@ -4,6 +4,7 @@ const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const Membership = require("../../../Member-05/backend/models/Membership");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
+const createNotification = require("../../../Member-09/backend/services/createNotification");
 
 const router = express.Router();
 
@@ -100,6 +101,7 @@ router.post("/:id/comments", requireAuth, async (req, res, next) => {
 
     const comment = await Comment.create({ post: post._id, author: req.user._id, body });
     const populatedComment = await Comment.findById(comment._id).populate("author", "name avatarUrl");
+    await createNotification({ recipient: post.author, actor: req.user._id, type: "comment", message: req.user.name + " commented on your post.", resourceType: "post", resourceId: post._id });
     res.status(201).json({ success: true, data: { comment: populatedComment }, message: "Comment added." });
   } catch (error) {
     next(error);
@@ -125,6 +127,9 @@ router.post("/:id/reactions", requireAuth, async (req, res, next) => {
       post.reactions.push({ user: req.user._id, kind });
     }
     await post.save();
+    if (post.reactions.some(reaction => reaction.user.toString() === req.user._id.toString())) {
+      await createNotification({ recipient: post.author, actor: req.user._id, type: "reaction", message: req.user.name + " reacted to your post.", resourceType: "post", resourceId: post._id });
+    }
 
     res.json({
       success: true,

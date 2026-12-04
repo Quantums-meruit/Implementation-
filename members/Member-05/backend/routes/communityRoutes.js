@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
 const requireAuth = require("../../../Member-04/backend/middleware/requireAuth");
+const createNotification = require("../../../Member-09/backend/services/createNotification");
 
 const router = express.Router();
 
@@ -116,6 +117,10 @@ router.post("/:id/join", requireAuth, async (req, res, next) => {
       { $setOnInsert: { role: "member", status: requestedStatus, joinedAt: new Date() } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+
+    if (community.createdBy.toString() !== req.user._id.toString()) {
+      await createNotification({ recipient: community.createdBy, actor: req.user._id, type: "membership", message: req.user.name + (membership.status === "pending" ? " requested to join " : " joined ") + community.name + ".", resourceType: "community", resourceId: community._id });
+    }
 
     const message = membership.status === "pending"
       ? "Your request to join has been sent to the community moderators."
