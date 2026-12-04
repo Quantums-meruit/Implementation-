@@ -3,6 +3,7 @@ import api from "../../members/Member-02/frontend/api.js";
 import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
 import CommunitySection from "../../members/Member-05/frontend/CommunitySection.jsx";
 import FeedSection from "../../members/Member-06/frontend/FeedSection.jsx";
+import DiscoverySection from "../../members/Member-07/frontend/DiscoverySection.jsx";
 import CommunitySection from "../../members/Member-05/frontend/CommunitySection.jsx";
 import { ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Check, Compass, Globe2, Heart, Menu, MessageCircle, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 
@@ -56,13 +57,6 @@ function Trust() {
 }
 function Heading({kicker,title,description,link}) {
   return <div className="section-heading"><div><span className="kicker">{kicker}</span><h2>{title}</h2><p>{description}</p></div>{link&&<a className="section-link" href={link[1]}>{link[0]} <ArrowUpRight size={16}/></a>}</div>;
-}
-function OpportunitySection() {
-  const [saved,setSaved] = useState([]);
-  return <section className="opportunities" id="opportunities"><div className="opportunity-layout"><div><span className="kicker">ROOM TO GROW</span><h2>Good things happen when doors open.</h2><p>Find opportunities shared by people and organizations in your corner of the world.</p><a className="button button-outline" href="#join">Browse opportunities <ArrowRight size={16}/></a></div><div className="opportunity-list">{opportunities.map(o=><article className="opportunity-card" key={o.title}><span className={"opportunity-icon "+o.tone}><Sparkles/></span><div><small>{o.type}</small><h3>{o.title}</h3><p>{o.org} · {o.detail}</p></div><button aria-label="Save opportunity" className={saved.includes(o.title)?"save saved":"save"} onClick={()=>setSaved(v=>v.includes(o.title)?v.filter(x=>x!==o.title):[...v,o.title])}><Bookmark fill={saved.includes(o.title)?"currentColor":"none"}/></button></article>)}</div></div></section>;
-}
-function EventSection() {
-  return <section className="section events" id="events"><Heading kicker="GET OUT THERE" title="Make room for moments." description="Meet up, learn something new, or turn a shared idea into something real." link={["See all events","#join"]}/><div className="event-grid">{events.map(e=><article className="event-card" key={e.title}><div className="event-date"><strong>{e.day}</strong><small>{e.month}</small></div><div className="event-copy"><small>{e.type}</small><h3>{e.title}</h3><p><Compass size={14}/>{e.place}</p></div><a className="round-arrow" href="#join" aria-label={"View "+e.title}><ArrowUpRight/></a></article>)}</div></section>;
 }
 function Join({ onAuth }) {
   return <section className="join-section" id="join"><div className="join-ring ring-a"/><div className="join-ring ring-b"/><div className="join-content"><span className="join-kicker"><Heart size={15}/> YOUR PEOPLE ARE OUT THERE</span><h2>There's a place for you here.</h2><p>Start with a hello. Stay for what you build together.</p><button className="button button-primary" onClick={() => onAuth("register")}>Create your account <ArrowRight size={16}/></button><small>Free to join. Good people included.</small></div></section>;

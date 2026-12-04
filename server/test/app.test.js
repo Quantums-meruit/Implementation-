@@ -86,3 +86,25 @@ test("publishing a post requires authentication", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.success, false);
 });
+
+test("event registration requires authentication", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/events/507f1f77bcf86cd799439011/register`, {
+    method: "POST"
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
+
+test("opportunity applications require authentication", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/opportunities/507f1f77bcf86cd799439011/apply`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({})
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});

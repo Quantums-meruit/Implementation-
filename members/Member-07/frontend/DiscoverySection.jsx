@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+import { ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Compass, Sparkles } from "lucide-react";
+import api from "../../Member-02/frontend/api.js";
+
+const sampleEvents = [
+  { _id: "event-preview-1", title: "Community Builders Meetup", description: "Meet local organizers and people growing neighbourhood projects.", startsAt: "2026-12-14T09:00:00.000Z", venue: "Nairobi · The Foundry", registeredCount: 24 },
+  { _id: "event-preview-2", title: "Designing for Real Impact", description: "An online workshop about designing useful community services.", startsAt: "2026-12-18T13:00:00.000Z", venue: "Online · Live session", registeredCount: 80 }
+];
+const sampleOpportunities = [
+  { _id: "opp-preview-1", category: "volunteering", title: "Community Outreach Coordinator", organization: "Umoja Initiative", location: "Nairobi · Flexible" },
+  { _id: "opp-preview-2", category: "internship", title: "Junior Product Design Intern", organization: "Northstar Labs", location: "Hybrid · 3 months" }
+];
+
+function dateParts(value) {
+  const date = new Date(value);
+  return {
+    day: date.getDate(),
+    month: date.toLocaleDateString(undefined, { month: "short" }).toUpperCase()
+  };
+}
+
+export default function DiscoverySection({ user, onAuth }) {
+  const [events, setEvents] = useState(sampleEvents);
+  const [opportunities, setOpportunities] = useState(sampleOpportunities);
+  const [eventsPreview, setEventsPreview] = useState(true);
+  const [opportunitiesPreview, setOpportunitiesPreview] = useState(true);
+  const [saved, setSaved] = useState([]);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api.get("/events").then(response => {
+      if (active) { setEvents(response.data.data.events); setEventsPreview(false); }
+    }).catch(() => { if (active) setEventsPreview(true); });
+    api.get("/opportunities").then(response => {
+      if (active) { setOpportunities(response.data.data.opportunities); setOpportunitiesPreview(false); }
+    }).catch(() => { if (active) setOpportunitiesPreview(true); });
+    return () => { active = false; };
+  }, []);
+
+  async function register(event) {
+    if (!user) { onAuth("login"); return; }
+    if (eventsPreview) return;
+    try {
+      await api.post(`/events/${event._id}/register`);
+      setNotice(`You're registered for ${event.title}.`);
+    } catch (error) {
+      setNotice(error.response?.data?.message || "Event registration could not be completed.");
+    }
+  }
+
+  async function apply(opportunity) {
+    if (!user) { onAuth("login"); return; }
+    if (opportunitiesPreview) return;
+    try {
+      await api.post(`/opportunities/${opportunity._id}/apply`, {});
+      setNotice(`Your interest in ${opportunity.title} has been submitted.`);
+    } catch (error) {
+      setNotice(error.response?.data?.message || "Your application could not be submitted.");
+    }
+  }
+
+  return <>
+    <section className="opportunities" id="opportunities"><div className="opportunity-layout">
+      <div><span className="kicker">ROOM TO GROW</span><h2>Good things happen when doors open.</h2><p>Find opportunities shared by people and organizations in your corner of the world.</p><a className="button button-outline" href="#events">Explore upcoming events <ArrowRight size={16}/></a></div>
+      <div className="opportunity-list">{opportunities.map(item=><article className="opportunity-card" key={item._id}><span className="opportunity-icon violet"><Sparkles/></span><div><small>{item.category}</small><h3>{item.title}</h3><p>{item.organization} · {item.location}</p></div><button className={saved.includes(item._id)?"save saved":"save"} aria-label="Save opportunity" onClick={()=>setSaved(current=>current.includes(item._id)?current.filter(id=>id!==item._id):[...current,item._id])}><Bookmark fill={saved.includes(item._id)?"currentColor":"none"}/></button><button className="mini-action" disabled={opportunitiesPreview} onClick={()=>apply(item)}>I'm interested</button></article>)}</div>
+    </div>{opportunitiesPreview&&<p className="preview-note">Sample opportunities are shown until live opportunity data is available.</p>}</section>
+    <section className="section events" id="events"><div className="section-heading"><div><span className="kicker">GET OUT THERE</span><h2>Make room for moments.</h2><p>Meet up, learn something new, or turn a shared idea into something real.</p></div><a className="section-link" href="#join">See all events <ArrowUpRight size={16}/></a></div>
+      <div className="event-grid">{events.map(event=>{const date=dateParts(event.startsAt);return <article className="event-card" key={event._id}><div className="event-date"><strong>{date.day}</strong><small>{date.month}</small></div><div className="event-copy"><small>COMMUNITY EVENT</small><h3>{event.title}</h3><p><Compass size={14}/>{event.venue}</p><span className="event-count">{event.registeredCount || 0} interested</span></div><button className="round-arrow" onClick={()=>register(event)} disabled={eventsPreview} aria-label={"Register for "+event.title}><CalendarDays/></button></article>;})}</div>
+      {eventsPreview&&<p className="preview-note">Sample events are shown until live event data is available.</p>}
+    </section>
+    {notice&&<div className="action-notice" role="status">{notice}<button onClick={()=>setNotice("")}>Dismiss</button></div>}
+  </>;
+}

@@ -9,6 +9,7 @@ const eventSchema = new mongoose.Schema({
   endsAt: { type: Date, required: true },
   venue: { type: String, trim: true, maxlength: 180, default: "Online" },
   capacity: { type: Number, min: 1, default: null },
+  registeredCount: { type: Number, min: 0, default: 0 },
   status: { type: String, enum: ["published", "cancelled", "completed"], default: "published" }
 }, { timestamps: true });
 

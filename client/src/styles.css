@@ -80,3 +80,10 @@
 .feed-error{font-size:11px;color:#c54e59;margin:0}
 @media(max-width:700px){.nav button{display:block}.nav button:last-child{color:#6257d9;font-weight:800}.feed-layout{grid-template-columns:1fr}.feed-aside{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.feed-aside{grid-template-columns:1fr}.composer{padding:13px}.composer-footer{align-items:flex-start;flex-direction:column}.composer-footer .button{align-self:flex-end}}
+
+.mini-action{border:0;border-radius:7px;background:#f1efff;color:#6459d5;padding:8px 10px;font-size:9px;font-weight:800;white-space:nowrap}
+.mini-action:disabled{opacity:.5;cursor:not-allowed}
+.event-count{display:block;margin-top:6px;color:#9aa1af;font-size:9px}
+.action-notice{position:fixed;bottom:22px;right:22px;z-index:30;background:#202642;color:#fff;border-radius:10px;padding:13px 16px;box-shadow:0 10px 30px #12172d33;font-size:11px;display:flex;align-items:center;gap:16px}
+.action-notice button{border:0;background:transparent;color:#b9b3ff;font-size:10px;font-weight:700}
+@media(max-width:480px){.opportunity-card{flex-wrap:wrap}.mini-action{margin-left:auto}}
