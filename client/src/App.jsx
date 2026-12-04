@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../members/Member-02/frontend/api.js";
+import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
 import { ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Check, Compass, Globe2, Heart, Menu, MessageCircle, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 
 const communities = [
@@ -19,7 +20,7 @@ const events = [
 function Brand() {
   return <a className="brand" href="#top" aria-label="MosaicLink home"><span className="brand-mark"><i/><i/><i/><b/></span><span>Mosaic<span>Link</span></span></a>;
 }
-function Header() {
+function Header({ user, onAuth, onLogout }) {
   const [open, setOpen] = useState(false);
   const [apiReady, setApiReady] = useState(false);
 
@@ -28,7 +29,7 @@ function Header() {
   }, []);
   return <header className="header" id="top"><div className="header-inner"><Brand/>
     <nav className={open ? "nav nav-open" : "nav"}>{[["Discover","#discover"],["Communities","#communities"],["Opportunities","#opportunities"],["Events","#events"]].map(([label,href])=><a key={label} href={href} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
-    <div className="header-actions"><span className={apiReady ? "api-status online" : "api-status"} title={apiReady ? "API connected" : "API not connected"}><i/>{apiReady ? "API connected" : "Preview mode"}</span><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><a className="button button-quiet" href="#join">Log in</a><a className="button button-dark" href="#join">Get started <ArrowUpRight size={15}/></a></div>
+    <div className="header-actions"><span className={apiReady ? "api-status online" : "api-status"} title={apiReady ? "API connected" : "API not connected"}><i/>{apiReady ? "API connected" : "Preview mode"}</span><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button>{user ? <><span className="signed-in">Hi, {user.name.split(" ")[0]}</span><button className="button button-dark" onClick={onLogout}>Sign out</button></> : <><button className="button button-quiet" onClick={() => onAuth("login")}>Log in</button><button className="button button-dark" onClick={() => onAuth("register")}>Get started <ArrowUpRight size={15}/></button></>}</div>
     <button className="mobile-menu" aria-label="Toggle menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
   </div></header>;
 }
@@ -74,4 +75,21 @@ function Join() {
 function Footer() {
   return <footer className="footer"><div className="footer-top"><div><Brand/><p>Many voices. Shared spaces.<br/>More possibilities.</p></div><div className="footer-links"><a href="#communities">Communities</a><a href="#opportunities">Opportunities</a><a href="#events">Events</a><a href="#join">About MosaicLink</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MosaicLink</span><span>Made for the power of together.</span></div></footer>;
 }
-export default function App(){return <><Header/><main><Hero/><Trust/><CommunitySection/><OpportunitySection/><EventSection/><Join/></main><Footer/></>;}
+export default function App(){
+  const [authMode, setAuthMode] = useState(null);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    api.get("/auth/me").then(response => setUser(response.data.data.user)).catch(() => setUser(null));
+  }, []);
+
+  async function logout() {
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      setUser(null);
+    }
+  }
+
+  return <><Header user={user} onAuth={setAuthMode} onLogout={logout}/><main><Hero/><Trust/><CommunitySection/><OpportunitySection/><EventSection/><Join/></main><Footer/><AuthDialog key={authMode} mode={authMode} onClose={() => setAuthMode(null)} onAuthenticated={setUser}/></>;
+}
