@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../../members/Member-02/frontend/api.js";
 import { ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Check, Compass, Globe2, Heart, Menu, MessageCircle, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 
 const communities = [
@@ -20,9 +21,14 @@ function Brand() {
 }
 function Header() {
   const [open, setOpen] = useState(false);
+  const [apiReady, setApiReady] = useState(false);
+
+  useEffect(() => {
+    api.get("/health").then(() => setApiReady(true)).catch(() => setApiReady(false));
+  }, []);
   return <header className="header" id="top"><div className="header-inner"><Brand/>
     <nav className={open ? "nav nav-open" : "nav"}>{[["Discover","#discover"],["Communities","#communities"],["Opportunities","#opportunities"],["Events","#events"]].map(([label,href])=><a key={label} href={href} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
-    <div className="header-actions"><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><a className="button button-quiet" href="#join">Log in</a><a className="button button-dark" href="#join">Get started <ArrowUpRight size={15}/></a></div>
+    <div className="header-actions"><span className={apiReady ? "api-status online" : "api-status"} title={apiReady ? "API connected" : "API not connected"}><i/>{apiReady ? "API connected" : "Preview mode"}</span><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><a className="button button-quiet" href="#join">Log in</a><a className="button button-dark" href="#join">Get started <ArrowUpRight size={15}/></a></div>
     <button className="mobile-menu" aria-label="Toggle menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
   </div></header>;
 }
