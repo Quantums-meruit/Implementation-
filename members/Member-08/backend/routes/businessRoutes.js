@@ -15,7 +15,7 @@ router.get("/", async (req, res, next) => {
     if (req.query.location) filter.location = String(req.query.location).trim();
 
     const businesses = await Business.find(filter)
-      .select("name description category location website contactEmail createdAt")
+      .select("name description category location website contactEmail logoUrl coverImageUrl gallery createdAt submittedBy")
       .sort({ createdAt: -1 })
       .limit(40)
       .lean();
