@@ -123,6 +123,7 @@ router.delete("/profile/:slot", requireAuth, async (req, res, next) => {
     if (!selected) return res.status(404).json({ success: false, data: null, message: "Profile image type not found." });
     const [urlField, publicIdField] = selected;
     const oldPublicId = req.user[publicIdField];
+    if (oldPublicId && !ensureCloudinary(res)) return;
     req.user[urlField] = "";
     req.user[publicIdField] = "";
     await req.user.save();
@@ -156,6 +157,7 @@ router.delete("/communities/:id/:slot", requireAuth, async (req, res, next) => {
     const membership = await Membership.findOne({ community: community._id, user: req.user._id, status: "active", role: { $in: ["owner", "moderator"] } });
     if (!membership && !isModerator(req.user)) return res.status(403).json({ success: false, data: null, message: "You are not allowed to change these community images." });
     const oldPublicId = community[selected[1]];
+    if (oldPublicId && !ensureCloudinary(res)) return;
     community[selected[0]] = "";
     community[selected[1]] = "";
     await community.save();
@@ -201,6 +203,7 @@ router.delete("/businesses/:id/:slot", requireAuth, async (req, res, next) => {
       const publicId = typeof req.body?.publicId === "string" ? req.body.publicId : "";
       const image = business.gallery.find(item => item.publicId === publicId);
       if (!image) return res.status(404).json({ success: false, data: null, message: "Gallery image not found." });
+      if (!ensureCloudinary(res)) return;
       business.gallery.pull({ _id: image._id });
       await business.save();
       await removeOldImage(publicId);
@@ -210,6 +213,7 @@ router.delete("/businesses/:id/:slot", requireAuth, async (req, res, next) => {
     const selected = fields[slot];
     if (!selected) return res.status(404).json({ success: false, data: null, message: "Business image type not found." });
     const oldPublicId = business[selected[1]];
+    if (oldPublicId && !ensureCloudinary(res)) return;
     business[selected[0]] = "";
     business[selected[1]] = "";
     await business.save();
@@ -235,6 +239,7 @@ router.delete("/events/:id/cover", requireAuth, async (req, res, next) => {
     if (!event) return res.status(404).json({ success: false, data: null, message: "Event not found." });
     if (event.organizer.toString() !== req.user._id.toString() && !isModerator(req.user)) return res.status(403).json({ success: false, data: null, message: "You are not allowed to change this event image." });
     const oldPublicId = event.coverImagePublicId;
+    if (oldPublicId && !ensureCloudinary(res)) return;
     event.coverImageUrl = "";
     event.coverImagePublicId = "";
     await event.save();
