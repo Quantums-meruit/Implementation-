@@ -31,7 +31,8 @@ export default function DiscoverySection({ user, onAuth }) {
   const [opportunityFormOpen, setOpportunityFormOpen] = useState(false);
   const [eventDraft, setEventDraft] = useState({ title: "", description: "", startsAt: "", endsAt: "", venue: "Online", capacity: "" });
   const [opportunityDraft, setOpportunityDraft] = useState({ title: "", description: "", organization: "", category: "internship", location: "Remote", deadline: "", applicationUrl: "" });
-  const [saving, setSaving] = useState(false);\n  const [eventCoverFile, setEventCoverFile] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [eventCoverFile, setEventCoverFile] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -51,9 +52,12 @@ export default function DiscoverySection({ user, onAuth }) {
     try {
       const payload = { ...eventDraft, startsAt: new Date(eventDraft.startsAt).toISOString(), endsAt: new Date(eventDraft.endsAt).toISOString(), capacity: eventDraft.capacity ? Number(eventDraft.capacity) : null };
       const response = await api.post("/events", payload);
-      setEvents(current => [...current, response.data.data.event].sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt)));
+      let createdEvent = response.data.data.event;
+      if (eventCoverFile) { const image = await uploadImage(`/media/events/${createdEvent._id}/cover`, eventCoverFile); createdEvent = { ...createdEvent, coverImageUrl: image.imageUrl }; }
+      setEvents(current => [...current, createdEvent].sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt)));
       setEventFormOpen(false);
-      setEventDraft({ title: "", description: "", startsAt: "", endsAt: "", venue: "Online", capacity: "" });\n      setEventCoverFile(null);
+      setEventDraft({ title: "", description: "", startsAt: "", endsAt: "", venue: "Online", capacity: "" });
+      setEventCoverFile(null);
       setNotice("Your event has been published.");
     } catch (error) { setNotice(error.response?.data?.message || "The event could not be published."); }
     finally { setSaving(false); }
