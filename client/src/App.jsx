@@ -6,6 +6,7 @@ import CommunitySection from "../../members/Member-05/frontend/CommunitySection.
 import FeedSection from "../../members/Member-06/frontend/FeedSection.jsx";
 import DiscoverySection from "../../members/Member-07/frontend/DiscoverySection.jsx";
 import BusinessDirectory from "../../members/Member-08/frontend/BusinessDirectory.jsx";
+import AdminPanel, { NotificationCenter } from "../../members/Member-09/frontend/AdminPanel.jsx";
 
 function Brand() {
   return <a className="brand" href="#top" aria-label="MosaicLink home"><span className="brand-mark"><i/><i/><i/><b/></span><span>Mosaic<span>Link</span></span></a>;
@@ -28,7 +29,7 @@ function Header({ user, onAuth, onLogout }) {
     </nav>
     <div className="header-actions">
       <span className={apiReady ? "api-status online" : "api-status"} title={apiReady ? "API connected" : "API not connected"}><i/>{apiReady ? "API connected" : "Preview mode"}</span>
-      <button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button>
+      <NotificationCenter user={user}/>
       {user ? <><span className="signed-in">Hi, {user.name.split(" ")[0]}</span><button className="button button-dark" onClick={onLogout}>Sign out</button></> : <><button className="button button-quiet" onClick={() => onAuth("login")}>Log in</button><button className="button button-dark" onClick={() => onAuth("register")}>Get started <ArrowUpRight size={15}/></button></>}
     </div>
     <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(value => !value)}>{menuOpen ? <X/> : <Menu/>}</button>
@@ -87,6 +88,7 @@ export default function App() {
       <FeedSection user={user} onAuth={setAuthMode}/>
       <DiscoverySection user={user} onAuth={setAuthMode}/>
       <BusinessDirectory/>
+      <AdminPanel user={user}/>
       <Join onAuth={setAuthMode}/>
     </main>
     <Footer/>

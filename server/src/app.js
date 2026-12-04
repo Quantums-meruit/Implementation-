@@ -9,6 +9,8 @@ const postRoutes = require("../../members/Member-06/backend/routes/postRoutes");
 const eventRoutes = require("../../members/Member-07/backend/routes/eventRoutes");
 const opportunityRoutes = require("../../members/Member-07/backend/routes/opportunityRoutes");
 const businessRoutes = require("../../members/Member-08/backend/routes/businessRoutes");
+const notificationRoutes = require("../../members/Member-09/backend/routes/notificationRoutes");
+const reportRoutes = require("../../members/Member-09/backend/routes/reportRoutes");
 
 const app = express();
 
@@ -34,6 +36,8 @@ app.use("/api/v1/posts", postRoutes);
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/opportunities", opportunityRoutes);
 app.use("/api/v1/businesses", businessRoutes);
+app.use("/api/v1/notifications", notificationRoutes);
+app.use("/api/v1/reports", reportRoutes);
 
 app.use((error, _req, res, _next) => {
   console.error(error);

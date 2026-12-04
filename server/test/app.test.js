@@ -120,3 +120,28 @@ test("business directory submissions require authentication", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.success, false);
 });
+
+test("notifications require an authenticated session", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/notifications`);
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
+
+test("moderation queue requires an authenticated moderator", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/reports`);
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
+
+test("report submission requires authentication", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/reports`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ targetType: "post", targetId: "507f1f77bcf86cd799439011", reason: "spam" })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
