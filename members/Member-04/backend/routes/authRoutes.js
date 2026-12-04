@@ -19,7 +19,7 @@ function publicUser(user) {
     id: user._id,
     name: user.name,
     email: user.email,
-    avatarUrl: user.avatarUrl,
+    avatarUrl: user.avatarUrl,\n    coverImageUrl: user.coverImageUrl,
     bio: user.bio,
     location: user.location,
     role: user.role
