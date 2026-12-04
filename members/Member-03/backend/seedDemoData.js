@@ -1,13 +1,13 @@
 const crypto = require("node:crypto");
 const bcrypt = require("bcryptjs");
 
-const User = require("../../../Member-04/backend/models/User");
-const Community = require("../../../Member-05/backend/models/Community");
-const Membership = require("../../../Member-05/backend/models/Membership");
-const Post = require("../../../Member-06/backend/models/Post");
-const Event = require("../../../Member-07/backend/models/Event");
-const Opportunity = require("../../../Member-07/backend/models/Opportunity");
-const Business = require("../../../Member-08/backend/models/Business");
+const User = require("../../Member-04/backend/models/User");
+const Community = require("../../Member-05/backend/models/Community");
+const Membership = require("../../Member-05/backend/models/Membership");
+const Post = require("../../Member-06/backend/models/Post");
+const Event = require("../../Member-07/backend/models/Event");
+const Opportunity = require("../../Member-07/backend/models/Opportunity");
+const Business = require("../../Member-08/backend/models/Business");
 
 async function seedDemoData() {
   const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
