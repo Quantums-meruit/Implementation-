@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Globe2, Heart, Menu, ShieldCheck, Sparkles, U
 import api from "../../members/Member-02/frontend/api.js";
 import Brand from "../../members/Member-01/frontend/Brand.jsx";
 import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
+import ProfilePanel from "../../members/Member-04/frontend/ProfilePanel.jsx";
 import CommunitySection from "../../members/Member-05/frontend/CommunitySection.jsx";
 import FeedSection from "../../members/Member-06/frontend/FeedSection.jsx";
 import DiscoverySection from "../../members/Member-07/frontend/DiscoverySection.jsx";
@@ -82,6 +83,7 @@ export default function App() {
     <main>
       <Hero/>
       <Trust/>
+      <ProfilePanel user={user} onUpdated={setUser}/>
       <CommunitySection user={user} onAuth={setAuthMode}/>
       <FeedSection user={user} onAuth={setAuthMode}/>
       <DiscoverySection user={user} onAuth={setAuthMode}/>

@@ -91,4 +91,44 @@ router.get("/me", requireAuth, (req, res) => {
   res.json({ success: true, data: { user: publicUser(req.user) }, message: "Session restored." });
 });
 
+
+router.patch("/me", requireAuth, async (req, res, next) => {
+  try {
+    const updates = {};
+    if (req.body?.name !== undefined) {
+      const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+      if (!name || name.length > 80) {
+        return res.status(400).json({ success: false, data: null, message: "Your name must contain between 1 and 80 characters." });
+      }
+      updates.name = name;
+    }
+    if (req.body?.bio !== undefined) {
+      if (typeof req.body.bio !== "string" || req.body.bio.length > 500) {
+        return res.status(400).json({ success: false, data: null, message: "Your bio must be 500 characters or fewer." });
+      }
+      updates.bio = req.body.bio.trim();
+    }
+    if (req.body?.location !== undefined) {
+      if (typeof req.body.location !== "string" || req.body.location.length > 120) {
+        return res.status(400).json({ success: false, data: null, message: "Your location must be 120 characters or fewer." });
+      }
+      updates.location = req.body.location.trim();
+    }
+    if (req.body?.avatarUrl !== undefined) {
+      if (typeof req.body.avatarUrl !== "string" || (req.body.avatarUrl && (!/^https:\/\//i.test(req.body.avatarUrl) || req.body.avatarUrl.length > 500))) {
+        return res.status(400).json({ success: false, data: null, message: "Your avatar must be a valid HTTPS image URL." });
+      }
+      updates.avatarUrl = req.body.avatarUrl;
+    }
+    if (!Object.keys(updates).length) {
+      return res.status(400).json({ success: false, data: null, message: "Provide at least one profile field to update." });
+    }
+
+    const user = await User.findByIdAndUpdate(req.user._id, { $set: updates }, { new: true, runValidators: true });
+    return res.json({ success: true, data: { user: publicUser(user) }, message: "Your profile has been updated." });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;

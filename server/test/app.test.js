@@ -145,3 +145,14 @@ test("report submission requires authentication", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.success, false);
 });
+
+test("profile updates require an authenticated session", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/auth/me`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bio: "A short profile introduction." })
+  });
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});
