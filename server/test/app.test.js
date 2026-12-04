@@ -108,3 +108,15 @@ test("opportunity applications require authentication", async () => {
   assert.equal(response.status, 401);
   assert.equal(body.success, false);
 });
+
+test("business directory submissions require authentication", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/businesses`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "Example", description: "A community business listing for testing." })
+  });
+  const body = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(body.success, false);
+});

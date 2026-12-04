@@ -5,6 +5,7 @@ import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
 import CommunitySection from "../../members/Member-05/frontend/CommunitySection.jsx";
 import FeedSection from "../../members/Member-06/frontend/FeedSection.jsx";
 import DiscoverySection from "../../members/Member-07/frontend/DiscoverySection.jsx";
+import BusinessDirectory from "../../members/Member-08/frontend/BusinessDirectory.jsx";
 
 function Brand() {
   return <a className="brand" href="#top" aria-label="MosaicLink home"><span className="brand-mark"><i/><i/><i/><b/></span><span>Mosaic<span>Link</span></span></a>;
@@ -18,7 +19,7 @@ function Header({ user, onAuth, onLogout }) {
     api.get("/health").then(() => setApiReady(true)).catch(() => setApiReady(false));
   }, []);
 
-  const links = [["Discover", "#discover"], ["Communities", "#communities"], ["Feed", "#feed"], ["Opportunities", "#opportunities"], ["Events", "#events"]];
+  const links = [["Discover", "#discover"], ["Communities", "#communities"], ["Feed", "#feed"], ["Directory", "#directory"], ["Opportunities", "#opportunities"], ["Events", "#events"]];
 
   return <header className="header" id="top"><div className="header-inner"><Brand/>
     <nav className={menuOpen ? "nav nav-open" : "nav"}>
@@ -58,7 +59,7 @@ function Join({ onAuth }) {
 }
 
 function Footer() {
-  return <footer className="footer"><div className="footer-top"><div><Brand/><p>Many voices. Shared spaces.<br/>More possibilities.</p></div><div className="footer-links"><a href="#communities">Communities</a><a href="#feed">Feed</a><a href="#opportunities">Opportunities</a><a href="#events">Events</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MosaicLink</span><span>Made for the power of together.</span></div></footer>;
+  return <footer className="footer"><div className="footer-top"><div><Brand/><p>Many voices. Shared spaces.<br/>More possibilities.</p></div><div className="footer-links"><a href="#communities">Communities</a><a href="#feed">Feed</a><a href="#directory">Directory</a><a href="#opportunities">Opportunities</a><a href="#events">Events</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MosaicLink</span><span>Made for the power of together.</span></div></footer>;
 }
 
 export default function App() {
@@ -85,6 +86,7 @@ export default function App() {
       <CommunitySection user={user} onAuth={setAuthMode}/>
       <FeedSection user={user} onAuth={setAuthMode}/>
       <DiscoverySection user={user} onAuth={setAuthMode}/>
+      <BusinessDirectory/>
       <Join onAuth={setAuthMode}/>
     </main>
     <Footer/>
