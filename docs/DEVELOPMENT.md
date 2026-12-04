@@ -59,3 +59,10 @@ The backend tests use Node's built-in test runner and do not require a live Mong
 - `NODE_ENV`: use `production` for deployed environments.
 
 Never commit real credentials, access tokens, private keys or populated `.env` files.
+
+## Deployment configuration
+
+- The frontend includes `client/vercel.json` for client-side route fallback. In Vercel, set the project root to `client` and configure `VITE_API_URL` to the deployed API base URL, including `/api/v1`.
+- The backend includes a root-level `render.yaml` blueprint. Deploy from the repository root so the server can also access the shared `members/` modules. Set `MONGODB_URI` and `CLIENT_URL` in the service environment; use the generated `JWT_SECRET` and keep it private.
+- After both services are deployed, update `CLIENT_URL` to the exact frontend origin and `VITE_API_URL` to the exact backend API origin. Redeploy the frontend after changing its environment variable.
+- Verify `/api/v1/health`, registration/login cookies, CORS and a private/incognito browser session before adding a Live Demo URL to any submission.

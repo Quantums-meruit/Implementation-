@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, CheckCheck, ShieldAlert, X } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import api from "../../Member-02/frontend/api.js";
 
 export function ReportAction({ targetType, targetId, user }) {

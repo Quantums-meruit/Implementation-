@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Bell, Globe2, Heart, Menu, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Globe2, Heart, Menu, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 import api from "../../members/Member-02/frontend/api.js";
 import Brand from "../../members/Member-01/frontend/Brand.jsx";
 import AuthDialog from "../../members/Member-04/frontend/AuthDialog.jsx";
