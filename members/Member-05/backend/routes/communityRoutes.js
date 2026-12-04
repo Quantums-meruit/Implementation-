@@ -18,7 +18,7 @@ router.get("/", async (req, res, next) => {
     if (req.query.q) filter.$text = { $search: String(req.query.q).trim() };
 
     const communities = await Community.find(filter)
-      .select("name slug description category visibility coverImageUrl createdBy createdAt")
+      .select("name slug description category visibility coverImageUrl avatarImageUrl createdBy createdAt")
       .sort({ createdAt: -1 })
       .limit(40)
       .lean();
