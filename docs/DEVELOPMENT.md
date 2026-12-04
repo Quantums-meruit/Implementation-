@@ -62,7 +62,7 @@ Never commit real credentials, access tokens, private keys or populated `.env` f
 
 ## Deployment configuration
 
-- The frontend includes `client/vercel.json` for client-side route fallback. In Vercel, set the project root to `client` and configure `VITE_API_URL` to the deployed API base URL, including `/api/v1`.
-- The backend includes a root-level `render.yaml` blueprint. Deploy from the repository root so the server can also access the shared `members/` modules. Set `MONGODB_URI` and `CLIENT_URL` in the service environment; use the generated `JWT_SECRET` and keep it private.
+- The frontend includes `client/vercel.json` for client-side route fallback. In Vercel, set the project root to `client` and set `VITE_API_URL` to `/api/v1`. The Vercel rewrite proxies `/api/*` to the Render API so the browser can keep the session cookie on the frontend origin. If the Render service hostname changes, update the API rewrite destination in `client/vercel.json`.
+- The backend includes a root-level `render.yaml` blueprint. Deploy from the repository root so the server can also access the shared `members/` modules. Set `MONGODB_URI` and `CLIENT_URL` in the service environment; `CLIENT_URL` must be the deployed Vercel frontend origin. Use the generated `JWT_SECRET` and keep it private.
 - After both services are deployed, update `CLIENT_URL` to the exact frontend origin and `VITE_API_URL` to the exact backend API origin. Redeploy the frontend after changing its environment variable.
 - Verify `/api/v1/health`, registration/login cookies, CORS and a private/incognito browser session before adding a Live Demo URL to any submission.
